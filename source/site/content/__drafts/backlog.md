@@ -43,6 +43,7 @@ Valid section headings (must match exactly):
 
 ## Published
 
+- Communicability under transduction
 - The docs tool I wanted (Ascribe)
 - AI Agent Workflows
 - Leading Through Change

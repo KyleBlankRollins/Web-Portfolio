@@ -2,7 +2,7 @@
 title = "Communicability Under Transduction"
 description = "I tested whether documentation formatting, like numbered steps and tabs, helps meaning survive the pipelines that feed AI tools. The answer was mostly no in my flawed experiment."
 keywords = "experiment, pre-registration, technical writing, documentation, semiotics, AI"
-date = ""
+date = "2026-11-29"
 tags = ["experiment", "technical writing", "documentation", "AI"]
 [[citations]]
 id = "study-repo"
@@ -432,4 +432,4 @@ This all basically boils down to: on a well-known corpus, AI readers can't tell 
 
 I've already got some follow up experiments in mind, with doc sets that aren't in models' training data.
 
-<!-- TODO: link the repo's README "Where things stand" once the post is final; confirm the repository is public. -->
+The design, every amendment, and the data behind these numbers are in the study repository. Its README section [Where things stand](https://github.com/KyleBlankRollins/docs-transduction-study#where-things-stand) is the best place to start.

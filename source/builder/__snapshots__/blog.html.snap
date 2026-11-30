@@ -70,15 +70,15 @@
       <div class="tags-grid" aria-labelledby="blog-filter-title">
 
           <button class="tag-button" type="button" data-tag="technical writing" aria-pressed="false">
-            technical writing <span class="tag-count">(3)</span>
+            technical writing <span class="tag-count">(4)</span>
           </button>
 
           <button class="tag-button" type="button" data-tag="AI" aria-pressed="false">
-            AI <span class="tag-count">(2)</span>
+            AI <span class="tag-count">(3)</span>
           </button>
 
           <button class="tag-button" type="button" data-tag="documentation" aria-pressed="false">
-            documentation <span class="tag-count">(2)</span>
+            documentation <span class="tag-count">(3)</span>
           </button>
 
           <button class="tag-button" type="button" data-tag="intentionality" aria-pressed="false">
@@ -99,6 +99,10 @@
 
           <button class="tag-button" type="button" data-tag="coding agents" aria-pressed="false">
             coding agents <span class="tag-count">(1)</span>
+          </button>
+
+          <button class="tag-button" type="button" data-tag="experiment" aria-pressed="false">
+            experiment <span class="tag-count">(1)</span>
           </button>
 
           <button class="tag-button" type="button" data-tag="goal setting" aria-pressed="false">
@@ -147,6 +151,43 @@
   <div class="blog-posts">
     <div class="post-list-container">
       <div class="post-list-grid" data-post-list="">
+
+          <article class="post-card" data-post-card="" data-tags="experiment|technical writing|documentation|AI">
+            <div class="post-card-content">
+              <header class="post-card-header">
+                <h2 class="post-card-title">
+                  <a href="/communicability-under-transduction.html" class="post-title-link">Communicability Under Transduction</a>
+                </h2>
+                <div class="post-card-date">
+                  <time class="meta" datetime="2026-11-29">November 29, 2026</time>
+                </div>
+              </header>
+              <div class="post-card-description">
+                <p>I tested whether documentation formatting, like numbered steps and tabs, helps meaning survive the pipelines that feed AI tools. The answer was mostly no in my flawed experiment.</p>
+              </div>
+              <div class="post-card-tags">
+                <div class="tag-list">
+
+                    <button class="post-tag" type="button" data-tag="experiment">
+                      experiment
+                    </button>
+
+                    <button class="post-tag" type="button" data-tag="technical writing">
+                      technical writing
+                    </button>
+
+                    <button class="post-tag" type="button" data-tag="documentation">
+                      documentation
+                    </button>
+
+                    <button class="post-tag" type="button" data-tag="AI">
+                      AI
+                    </button>
+
+                </div>
+              </div>
+            </div>
+          </article>
 
           <article class="post-card" data-post-card="" data-tags="technical writing|documentation|tooling">
             <div class="post-card-content">

@@ -1,0 +1,1660 @@
+<!DOCTYPE html><html lang="en"><head>
+    <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<!-- Theme bootstrap. Blocking on purpose, and kept first in <head>.
+
+     The page background and the gradient band above the header come from
+     --color-background and --gradient-primary, which only take their theme
+     values inside [data-theme="base"] and [data-theme="canney-valley"].
+     Those attributes used to be stamped by theme-switcher.ts in
+     connectedCallback - after the Lit bundle parses - so the page painted
+     once with the properties.css fallbacks and then visibly repainted.
+
+     This mirrors THEME_STORAGE_KEY, COLOR_SCHEME_STORAGE_KEY, and
+     DEFAULT_THEME in theme-constants.ts, as well as loadSavedTheme() in
+     theme-switcher.ts. Keep the literals and constants in sync. See DF-13. -->
+<script>
+  (function () {
+    var d = document.documentElement;
+    try {
+      d.setAttribute("data-theme", localStorage.getItem("kbr-theme") || "base");
+      d.setAttribute(
+        "data-color-scheme",
+        localStorage.getItem("kbr-color-scheme") ||
+          (window.matchMedia("(prefers-color-scheme: dark)").matches
+            ? "dark"
+            : "light")
+      );
+    } catch (e) {
+      // localStorage throws in private mode with cookies disabled.
+      d.setAttribute("data-theme", "base");
+      d.setAttribute("data-color-scheme", "light");
+    }
+  })();
+</script>
+<!-- Root-absolute so it resolves from nested paths such as
+     /<post>/supplements/<page>.html as well as from the site root. -->
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<title>Communicability Under Transduction</title>
+<meta name="description" content="I tested whether documentation formatting, like numbered steps and tabs, helps meaning survive the pipelines that feed AI tools. The answer was mostly no in my flawed experiment.">
+<meta name="keywords" content="experiment, pre-registration, technical writing, documentation, semiotics, AI">
+
+
+    <link rel="stylesheet" crossorigin="" href="/assets/main-HASH.css"><link rel="modulepreload" crossorigin="" href="/assets/lit-HASH.js">
+  </head>
+  <body>
+    <kbr-navigation>
+  <!-- Slotted into .header-content so the switcher sits at the far right
+       of the site header. It used to be a fixed-position floating control,
+       which overlapped page content at every viewport width. See DF-31. -->
+  <kbr-theme-switcher slot="theme-switcher"></kbr-theme-switcher>
+</kbr-navigation>
+
+    <!-- One column, nothing beside it. The table of contents, series rail
+         and tags used to sit in a sidebar at the same visual weight as the
+         article; they now sit in the reading order - contents collapsed
+         under the title, tags after the text - so the page is the text. -->
+    <main class="blog-post-layout">
+      <article class="blog-post-content">
+        <h1 id="communicability-under-transduction">Communicability Under Transduction</h1>
+        <div class="blog-post-metadata">
+  <div class="blog-post-date">
+    <time class="meta" datetime="2026-11-29">November 29, 2026</time>
+  </div>
+</div>
+
+
+        <!-- Sticky masthead: the contents bar sticks to the top of the
+             viewport, and once it is stuck (the sentinel above it has
+             scrolled away) a compact copy of the title fades in beside the
+             toggle. post-masthead.ts flips the attribute. -->
+        <div data-post-masthead-sentinel="" aria-hidden="true"></div>
+        <kbr-table-of-contents collapsible="" class="post-masthead" data-post-masthead="">
+          <p slot="leading" class="post-masthead-title" aria-hidden="true">
+            Communicability Under Transduction
+          </p>
+        </kbr-table-of-contents>
+        <p><kbr-admonition type="note"><strong>tl;dr:</strong> I wanted to test whether formatting like numbered steps, tabs, and callouts helps docs keep their meaning on the way to an AI tool, compared with saying the same things in plain prose. My experiment was flawed, but I learned some interesting things along the way.</kbr-admonition></p>
+<h2 id="the-advice-i-wanted-to-test">The advice I wanted to test</h2><p>In documentation, it&#39;s common advice to mark things explicitly:</p>
+<ul>
+<li>Use a steps component (a numbered-steps block) instead of a paragraph</li>
+<li>Put alternatives in tabs</li>
+<li>Put warnings in callouts instead of the middle of sentences</li>
+<li>Use lists like this one</li>
+</ul>
+<p>There are many good reasons to do this. A big one is that the source file is usually transformed into some other output. In many cases, it&#39;s transformed into HTML, flattened to text, cut into chunks, and handed to an AI agent. (Chunking cuts a long document into short pieces so a search system can pass the AI only the pieces that look relevant, instead of the whole page.) Theoretically, explicit document structure survives that transformation better than less-structured content.</p>
+<p>I wanted to see if that held up for coding agents. If structure and meaning shift each time the content is transformed, the agent at the end of the line might not get what the docs actually say.</p>
+<h2 id="meaning-is-remade-every-time-it-moves">Meaning is remade every time it moves</h2><p>The question comes out of semiotics, the study of how signs carry meaning. Gunther Kress calls it <em>transduction</em>: when meaning moves from one mode to another, like from a diagram to speech or from a layout to a sentence. Kress&#39;s point is that the meaning doesn&#39;t just travel. It gets remade, and something is always gained or lost in the remaking.</p>
+<p>The kind of meaning I cared about is what I&#39;ll call a <em>relation</em>: how two pieces of content connect. This step comes before that one. These commands are alternatives. This warning applies to that command. Formatting often carries relations without saying them in words. A numbered list says &quot;in this order&quot; just by being numbered. Whether a page&#39;s relations still come across at the end of the pipeline is what the title means by <em>communicability</em>.</p>
+<p>A documentation pipeline is a chain of transductions. Here&#39;s an example from Astro&#39;s docs, the set of pages (the <em>corpus</em>) I used for the experiment.<sup id="citation-ref-astro-docs"><a href="#citation-astro-docs" class="citation-ref">[1]</a></sup> Many of its pages show package manager commands in tabs: one each for npm, pnpm, and yarn. The tabs encode a relation: these are alternatives, run exactly one.</p>
+<p>Strip the tabs during plain-text extraction and you can end up with three commands in a row, which reads like a sequence: run all three, in order.</p>
+<kbr-diagram type="tabs-flatten" caption="Before: three package-manager tabs, one command showing at a time. After the tabs are stripped to plain text: the three commands in a row, which reads as three steps, with the tab labels left as stray text above each one.">
+<p>npm</p>
+<pre class="language-bash"><code class="language-bash">npx astro <span class="token function">add</span> react</code></pre><p>pnpm</p>
+<pre class="language-bash"><code class="language-bash"><span class="token function">pnpm</span> astro <span class="token function">add</span> react</code></pre><p>Yarn</p>
+<pre class="language-bash"><code class="language-bash"><span class="token function">yarn</span> astro <span class="token function">add</span> react</code></pre></kbr-diagram>
+<p>No words are lost, but the relation is swapped for a different, wrong one. (In my own pipeline it was never quite that clean: the tab labels survived as stray text above each command.) That kind of failure, meaning that&#39;s wrong but won&#39;t break any linters, is what I wanted to test.</p>
+<h2 id="how-the-experiment-worked">How the experiment worked</h2><p>I took 12 pages of Astro&#39;s documentation and made a second version of each. The second version is exactly the same, but its relations are in prose instead of markup. For example, a steps component became a paragraph (&quot;First, … Second, … Finally, …&quot;) and tabs became &quot;If you are using npm: …&quot;, etc.</p>
+<p>Then I pushed both versions through the same four-stage pipeline:</p>
+<ol>
+<li><strong>Compiled HTML</strong>: the rendered page</li>
+<li><strong>The accessibility tree</strong>: the browser&#39;s simplified outline of the page, which is what a screen reader or an AI agent driving a browser sees</li>
+<li><strong>Plain text</strong>: the page with all markup stripped</li>
+<li><strong>A chunk</strong>: a 1,500-character slice of that plain text, cut at fixed points regardless of where sentences or sections end, the way a simple retrieval system would cut it</li>
+</ol>
+<p>At every stage, an AI model (the <em>reader</em>) got the output of that stage and answered multiple-choice questions about 229 specific relations: sequence, alternatives, warnings, preconditions, references like &quot;the key&quot;, and pointers like &quot;this step&quot;. Each question had one right answer, two plausible wrong answers, and &quot;the text does not say&quot;. Along with each answer, the reader said whether the text stated it outright or only implied it, and quoted the line it relied on. Each answer was scored on a four-point scale:</p>
+<table>
+<thead>
+<tr>
+<th>Score</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>3</td>
+<td>Correct and backed by a quote from the text</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Correct but only by inference</td>
+</tr>
+<tr>
+<td>1</td>
+<td>&quot;The text does not say&quot;: the loss is visible</td>
+</tr>
+<tr>
+<td>0</td>
+<td>A wrong relation: the loss is invisible</td>
+</tr>
+</tbody></table>
+<p>I also pre-registered the experiment. Pre-registration means writing down your predictions and exactly how you&#39;ll measure them before you collect anything, so you can&#39;t quietly move the goalposts once you see the results. My predictions, the scoring, and the analysis were committed to Git before any data existed, and the repository was on GitHub before the first answer was recorded.<sup id="citation-ref-study-repo"><a href="#citation-study-repo" class="citation-ref">[2]</a></sup> Every change after that is logged with what I had already seen when I made it. And I made a lot of changes along the way.</p>
+<h2 id="the-plan-changed-ai-readers-instead-of-me">The plan changed: AI readers instead of me</h2><p>The original design had me answering every question by hand. I really wanted a human in the loop. Unfortunately, I didn&#39;t have the time. In the interest of ever completing the experiment, I amended the design to use two AI models as readers instead: GLM-5.3-Flash, a lightweight model from Z.ai, and Anthropic&#39;s Claude Sonnet 5.5. Each model answered the same 1,832 questions (229 relations × 2 versions × 4 stages). Every question ran in a fresh session, so no answer could leak into the next one. Five answers per model came back malformed or not at all, leaving 1,827 each.</p>
+<p>This changed the nature of the experiment, but it also turned out to be quite informative.</p>
+<h2 id="result-1-markup-didnt-help">Result 1: markup didn&#39;t help</h2><p>I predicted that prose would fall further behind markup at each stage down the pipeline because it was losing more structure and relation along the way. It didn&#39;t. The prose version scored as well as or better than the marked-up version at every stage, with both AI readers. The gaps were small: the prose version&#39;s average score was 0.02 to 0.15 points higher on the 0–3 scale.</p>
+<kbr-chart type="dot-plot" style="--chart-reserve-narrow: 489px; --chart-reserve-wide: 394px" title="Markup minus prose: the gap in mean score at each stage" description="Every point is below zero: prose scored as well or better at every stage, with both readers, and the gap did not widen down the pipeline. Six of the eight intervals cross zero." x-label="Markup minus prose, mean score (0–3)" negative-label="prose higher" positive-label="markup higher" note="Dots are differences in mean score; lines are exploratory 95% intervals.">
+<table>
+<caption>Markup minus prose: the gap in mean score at each stage</caption>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Reader</th>
+<th>Gap</th>
+<th>95% low</th>
+<th>95% high</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Compiled HTML</td>
+<td>GLM-5.3-Flash</td>
+<td>-0.149</td>
+<td>-0.190</td>
+<td>-0.104</td>
+</tr>
+<tr>
+<td>Compiled HTML</td>
+<td>Claude Sonnet 5.5</td>
+<td>-0.053</td>
+<td>-0.144</td>
+<td>0.022</td>
+</tr>
+<tr>
+<td>Accessibility tree</td>
+<td>GLM-5.3-Flash</td>
+<td>-0.101</td>
+<td>-0.202</td>
+<td>-0.014</td>
+</tr>
+<tr>
+<td>Accessibility tree</td>
+<td>Claude Sonnet 5.5</td>
+<td>-0.057</td>
+<td>-0.167</td>
+<td>0.049</td>
+</tr>
+<tr>
+<td>Plain text</td>
+<td>GLM-5.3-Flash</td>
+<td>-0.071</td>
+<td>-0.152</td>
+<td>0.009</td>
+</tr>
+<tr>
+<td>Plain text</td>
+<td>Claude Sonnet 5.5</td>
+<td>-0.083</td>
+<td>-0.188</td>
+<td>0.005</td>
+</tr>
+<tr>
+<td>Chunk</td>
+<td>GLM-5.3-Flash</td>
+<td>-0.044</td>
+<td>-0.153</td>
+<td>0.068</td>
+</tr>
+<tr>
+<td>Chunk</td>
+<td>Claude Sonnet 5.5</td>
+<td>-0.022</td>
+<td>-0.115</td>
+<td>0.074</td>
+</tr>
+</tbody></table>
+</kbr-chart>
+<p>When I looked at where the gap came from, it wasn&#39;t about getting relations right. Both versions were answered correctly at nearly the same rate, within 2 percentage points at every stage. Almost all of the difference was between scores 3 and 2: whether the right answer could be backed by a quote.</p>
+<p>Prose states a relation in a sentence: &quot;These are alternatives; use exactly one.&quot; There&#39;s something to quote. Markup carries the same relation in structure, such as a tab, a number, or a callout&#39;s color, and structure isn&#39;t quotable. So my scoring rule, which rewarded quoted support, probably favored prose.</p>
+<kbr-chart type="stacked-bar" style="--chart-reserve-narrow: 775px; --chart-reserve-wide: 424px" title="Answers by score at each stage" description="Most answers were correct at every stage. Prose had more answers backed by a quote (score 3), the chunk stage added text-does-not-say answers (score 1) for both versions, and wrong answers stayed rare." annotate="Chunk" annotate-label="wrong">
+<table>
+<caption>Answers by score at each stage</caption>
+<thead>
+<tr>
+<th>Reader</th>
+<th>Stage</th>
+<th>Version</th>
+<th>3 quoted</th>
+<th>2 inferred</th>
+<th>1 doesn&#39;t say</th>
+<th>0 wrong</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>GLM-5.3-Flash</td>
+<td>Compiled HTML</td>
+<td>Markup</td>
+<td>96</td>
+<td>132</td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr>
+<td>GLM-5.3-Flash</td>
+<td>Compiled HTML</td>
+<td>Prose</td>
+<td>129</td>
+<td>98</td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr>
+<td>GLM-5.3-Flash</td>
+<td>Accessibility tree</td>
+<td>Markup</td>
+<td>109</td>
+<td>113</td>
+<td>3</td>
+<td>3</td>
+</tr>
+<tr>
+<td>GLM-5.3-Flash</td>
+<td>Accessibility tree</td>
+<td>Prose</td>
+<td>127</td>
+<td>99</td>
+<td>2</td>
+<td>1</td>
+</tr>
+<tr>
+<td>GLM-5.3-Flash</td>
+<td>Plain text</td>
+<td>Markup</td>
+<td>176</td>
+<td>50</td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr>
+<td>GLM-5.3-Flash</td>
+<td>Plain text</td>
+<td>Prose</td>
+<td>193</td>
+<td>34</td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr>
+<td>GLM-5.3-Flash</td>
+<td>Chunk</td>
+<td>Markup</td>
+<td>161</td>
+<td>46</td>
+<td>20</td>
+<td>2</td>
+</tr>
+<tr>
+<td>GLM-5.3-Flash</td>
+<td>Chunk</td>
+<td>Prose</td>
+<td>177</td>
+<td>26</td>
+<td>22</td>
+<td>4</td>
+</tr>
+<tr>
+<td>Claude Sonnet 5.5</td>
+<td>Compiled HTML</td>
+<td>Markup</td>
+<td>190</td>
+<td>38</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Claude Sonnet 5.5</td>
+<td>Compiled HTML</td>
+<td>Prose</td>
+<td>203</td>
+<td>23</td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Claude Sonnet 5.5</td>
+<td>Accessibility tree</td>
+<td>Markup</td>
+<td>143</td>
+<td>81</td>
+<td>4</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Claude Sonnet 5.5</td>
+<td>Accessibility tree</td>
+<td>Prose</td>
+<td>155</td>
+<td>70</td>
+<td>3</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Claude Sonnet 5.5</td>
+<td>Plain text</td>
+<td>Markup</td>
+<td>196</td>
+<td>32</td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Claude Sonnet 5.5</td>
+<td>Plain text</td>
+<td>Prose</td>
+<td>215</td>
+<td>13</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Claude Sonnet 5.5</td>
+<td>Chunk</td>
+<td>Markup</td>
+<td>170</td>
+<td>34</td>
+<td>21</td>
+<td>3</td>
+</tr>
+<tr>
+<td>Claude Sonnet 5.5</td>
+<td>Chunk</td>
+<td>Prose</td>
+<td>175</td>
+<td>30</td>
+<td>22</td>
+<td>2</td>
+</tr>
+</tbody></table>
+</kbr-chart>
+<p>That&#39;s flaw #1 in the experiment.</p>
+<h2 id="result-2-the-readers-already-knew-the-answers">Result 2: the readers already knew the answers</h2><p>A human reader who&#39;d never used Astro would need the docs to answer these questions. An AI model might not, because it may have read Astro&#39;s docs during training. So I asked the same questions with no documentation attached at all.</p>
+<p>GLM got 82% of them right. Claude got 86%. For the package-manager tabs, the textbook example of &quot;structure carries the meaning&quot;, they got 97–98% right without even seeing the page. Astro&#39;s docs are almost certainly in the models&#39; training data. They knew the answers before they read anything.</p>
+<p>So &quot;both versions were answered correctly&quot; mostly measured memory, not whether the relations survived the pipeline. A reader who already knows the relation can&#39;t show you whether the text preserved it.</p>
+<kbr-chart type="unit-grid" style="--chart-reserve-narrow: 632px; --chart-reserve-wide: 374px" title="Relations each reader answered without the docs" description="GLM-5.3-Flash already knew 192 of the 229 relations and Claude Sonnet 5.5 knew 199, which left 37 and 30 to test." known-label="known" unknown-label="not known" note="One square per relation, in the same order in both grids. Known means answered correctly at least 5 times, out of up to 8 usable answers, with no documentation.">
+<table>
+<caption>Relations each reader answered without the docs</caption>
+<thead>
+<tr>
+<th>Relation</th>
+<th>GLM-5.3-Flash</th>
+<th>Claude Sonnet 5.5</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>S01-O1-at-005129</td>
+<td>yes</td>
+<td>no</td>
+</tr>
+<tr>
+<td>S01-O1-at-008267</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S01-O1-at-016972</td>
+<td>yes</td>
+<td>no</td>
+</tr>
+<tr>
+<td>S01-O1-at-018228</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S01-O2-at-003064</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S01-O2-at-011443</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S01-O2-at-011756</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S01-O2-at-013900</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S01-O2-at-014362</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S01-O2-at-015015</td>
+<td>no</td>
+<td>no</td>
+</tr>
+<tr>
+<td>S01-R1-001</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S01-R1-002</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S01-R1-003</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S01-R2-001</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S01-R2-002</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S01-R2-003</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S01-R2-004</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S01-R2-005</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S01-R2-006</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S01-R2-007</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S01-R2-008</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S01-R2-009</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S01-R3-001</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S01-R3-002</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S01-R3-003</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S01-R3-004</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S01-R3-005</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S01-R3-006</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S01-R3-007</td>
+<td>no</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S01-R4-001</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S02-O1-at-000623</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S02-O1-at-001369</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S02-O1-at-003004</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S02-O1-at-004985</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S02-O1-at-005549</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S02-O1-at-010581</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S02-O1-at-014061</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S02-O1-at-014616</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S02-O1-at-014715</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S02-O1-at-016574</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S02-O2-at-002099</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S02-O2-at-003591</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S02-O2-at-006250</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S02-O2-at-007892</td>
+<td>yes</td>
+<td>no</td>
+</tr>
+<tr>
+<td>S02-O2-at-009228</td>
+<td>no</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S02-O2-at-009777</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S02-O2-at-012079</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S02-R1-001</td>
+<td>no</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S02-R1-002</td>
+<td>yes</td>
+<td>no</td>
+</tr>
+<tr>
+<td>S02-R1-003</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S02-R1-004</td>
+<td>no</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S02-R1-005</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S02-R2-001</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S02-R3-001</td>
+<td>no</td>
+<td>no</td>
+</tr>
+<tr>
+<td>S02-R3-002</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S03-O2-at-002497</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S03-R2-001</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S03-R2-002</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S03-R2-003</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S03-R2-004</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S03-R2-005</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S03-R2-006</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S03-R2-007</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S03-R3-001</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S03-R3-002</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S03-R3-003</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S03-R3-004</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S04-O1-at-010234</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S04-O1-at-013841</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S04-O1-at-013916</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S04-O1-at-015086</td>
+<td>no</td>
+<td>no</td>
+</tr>
+<tr>
+<td>S04-O1-at-015217</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S04-O1-at-022795</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S04-O2-at-001521</td>
+<td>no</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S04-O2-at-002999</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S04-O2-at-003677</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S04-O2-at-004267</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S04-O2-at-006275</td>
+<td>no</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S04-O2-at-018741</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S04-O2-at-019092</td>
+<td>no</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S04-O2-at-023742</td>
+<td>yes</td>
+<td>no</td>
+</tr>
+<tr>
+<td>S04-O2-at-023879</td>
+<td>no</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S04-O2-at-027723</td>
+<td>no</td>
+<td>no</td>
+</tr>
+<tr>
+<td>S04-R2-001</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S04-R3-001</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S04-R3-002</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S04-R3-003</td>
+<td>no</td>
+<td>no</td>
+</tr>
+<tr>
+<td>S04-R3-004</td>
+<td>no</td>
+<td>no</td>
+</tr>
+<tr>
+<td>S04-R3-005</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S04-R3-006</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S04-R3-007</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S04-R3-008</td>
+<td>yes</td>
+<td>no</td>
+</tr>
+<tr>
+<td>S04-R3-009</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S04-R4-001</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S04-R4-002</td>
+<td>no</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S04-R4-003</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S05-O1-at-001327</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S05-O1-at-002434</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S05-O1-at-003482</td>
+<td>no</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S05-O1-at-005788</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S05-O1-at-006014</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S05-O2-at-000915</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S05-O2-at-005512</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S05-O2-at-005825</td>
+<td>no</td>
+<td>no</td>
+</tr>
+<tr>
+<td>S05-R1-001</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S05-R3-001</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S05-R3-002</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S05-R4-001</td>
+<td>no</td>
+<td>no</td>
+</tr>
+<tr>
+<td>S06-O1-at-001889</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S06-O1-at-002202</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S06-O1-at-004727</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S06-O1-at-004982</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S06-O1-at-007427</td>
+<td>yes</td>
+<td>no</td>
+</tr>
+<tr>
+<td>S06-O2-at-004006</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S06-R1-001</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S06-R1-002</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S06-R1-003</td>
+<td>no</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S06-R1-004</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S06-R2-001</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S06-R2-002</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S06-R2-003</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S06-R2-004</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S06-R2-005</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S06-R2-006</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S06-R2-007</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S06-R2-008</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S06-R2-009</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S06-R2-010</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S06-R4-001</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S07-O1-at-001725</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S07-O1-at-001809</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S07-R3-001</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S07-R3-002</td>
+<td>yes</td>
+<td>no</td>
+</tr>
+<tr>
+<td>S07-R3-003</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S07-R3-004</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S07-R3-005</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S08-O1-at-001784</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S08-O2-at-001512</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S08-R3-001</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S09-O1-at-006726</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S09-O1-at-010713</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S09-O1-at-011641</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S09-O2-at-024636</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S09-R1-001</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S09-R1-002</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S09-R1-003</td>
+<td>yes</td>
+<td>no</td>
+</tr>
+<tr>
+<td>S09-R1-004</td>
+<td>no</td>
+<td>no</td>
+</tr>
+<tr>
+<td>S09-R2-001</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S09-R2-002</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S09-R3-001</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S09-R3-002</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S10-O1-at-003659</td>
+<td>no</td>
+<td>no</td>
+</tr>
+<tr>
+<td>S10-O1-at-006809</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S10-O1-at-007949</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S10-O1-at-010471</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S10-O1-at-011603</td>
+<td>no</td>
+<td>no</td>
+</tr>
+<tr>
+<td>S10-O1-at-013172</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S10-O1-at-014050</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S10-O2-at-002069</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S10-O2-at-004106</td>
+<td>no</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S10-O2-at-005434</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S10-O2-at-007685</td>
+<td>no</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S10-O2-at-008421</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S10-O2-at-009444</td>
+<td>no</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S10-O2-at-009560</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S10-O2-at-010111</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S10-O2-at-012008</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S10-O2-at-013229</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S10-O2-at-013799</td>
+<td>no</td>
+<td>no</td>
+</tr>
+<tr>
+<td>S10-R1-001</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S10-R1-002</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S10-R1-003</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S10-R1-004</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S10-R1-005</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S10-R1-006</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S10-R2-001</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S10-R2-002</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S10-R2-003</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S10-R3-001</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S10-R3-002</td>
+<td>yes</td>
+<td>no</td>
+</tr>
+<tr>
+<td>S10-R3-003</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S10-R3-004</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S10-R3-005</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S10-R3-006</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S11-O1-at-003079</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S11-O1-at-004712</td>
+<td>no</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S11-O1-at-005084</td>
+<td>no</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S11-O1-at-005719</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S11-O1-at-012558</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S11-O1-at-012838</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S11-O2-at-001435</td>
+<td>no</td>
+<td>no</td>
+</tr>
+<tr>
+<td>S11-O2-at-002947</td>
+<td>no</td>
+<td>no</td>
+</tr>
+<tr>
+<td>S11-O2-at-004129</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S11-O2-at-006710</td>
+<td>yes</td>
+<td>no</td>
+</tr>
+<tr>
+<td>S11-O2-at-007282</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S11-O2-at-009762</td>
+<td>no</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S11-R1-001</td>
+<td>no</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S11-R1-002</td>
+<td>no</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S11-R1-003</td>
+<td>no</td>
+<td>no</td>
+</tr>
+<tr>
+<td>S11-R1-004</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S11-R1-005</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S11-R1-006</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S11-R3-001</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S11-R3-002</td>
+<td>no</td>
+<td>no</td>
+</tr>
+<tr>
+<td>S11-R3-003</td>
+<td>yes</td>
+<td>no</td>
+</tr>
+<tr>
+<td>S11-R3-004</td>
+<td>no</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S11-R3-005</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S11-R3-006</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S11-R3-007</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S11-R3-008</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S11-R4-001</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S12-O1-at-006887</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S12-O1-at-007643</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S12-O1-at-009885</td>
+<td>yes</td>
+<td>no</td>
+</tr>
+<tr>
+<td>S12-O1-at-018840</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S12-O1-at-019154</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S12-O2-at-001248</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S12-O2-at-001848</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S12-O2-at-002838</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S12-O2-at-006738</td>
+<td>no</td>
+<td>no</td>
+</tr>
+<tr>
+<td>S12-O2-at-006974</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S12-R1-001</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S12-R1-002</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S12-R2-001</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S12-R3-001</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S12-R3-002</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S12-R3-003</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S12-R4-001</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>S12-R4-002</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+</tbody></table>
+</kbr-chart>
+<p>That&#39;s flaw #2.</p>
+<p>The real test is on the relations the readers <em>didn&#39;t</em> already know. Without the docs, each relation&#39;s question was asked 8 times, once for each version and stage, and I counted the relation as known if the model got it right at least 5 times. That left 37 of the 229 relations unknown for GLM and 30 for Claude. On those:</p>
+<ul>
+<li><strong>Relations still survived everything except chunking.</strong> Both versions were answered correctly about 97% of the time or better through HTML, the accessibility tree, and plain text.</li>
+<li><strong>Numbered steps may hold up slightly better when text is chopped into chunks, but the evidence is weak.</strong> For GLM it came down to two step sequences, and for Claude to one of those same two. In one, a chunk boundary cut the prose version&#39;s passage but not the numbered one. In the other, both were cut, and only the numbered version stayed answerable. Definitely worth testing more.</li>
+<li><strong>Prose was still more quotable</strong> at most stages.</li>
+</ul>
+<h2 id="result-3-chunking-breaks-things">Result 3: chunking breaks things</h2><p>Call an answer a <em>loss</em> if it scored 0 or 1: the reader didn&#39;t get the relation from the text. About four in five losses happened at the chunk stage (see the Chunk rows of the score chart above), and almost always for the same reason: the chunk boundary cut the passage in half. I sorted a sample of 40 &quot;the text does not say&quot; answers by cause, with AI help and my review. In 39 of them, the chunk simply didn&#39;t contain the text needed to answer.</p>
+<kbr-diagram type="chunk-boundary" cut-label="chunk ends at 1,500 characters" caption="Before: one passage of four steps. After fixed-size chunking: the boundary falls between steps two and three, so the second chunk starts with “Then” and refers to “the new variable” and “the key” without the text they point back to.">
+<p>First, create an API key in your dashboard. Copy it now: the dashboard shows it only once.</p>
+<p>Next, add the key to your project&#39;s <code>.env</code> file as <code>PUBLIC_API_KEY</code>.</p>
+<hr>
+<p>Then restart the dev server so it picks up the new variable.</p>
+<p>Finally, load any page that calls the API to check that the key works.</p>
+</kbr-diagram>
+<p>The failure I set out to find, a wrong relation with nothing to signal it, was rare. At the chunk stage, a lost relation became &quot;the text does not say&quot; seven to nine times as often as it became a wrong answer (42 to 6 for one reader, 43 to 5 for the other). Some of those wrong answers trace back to one badly worded question of mine. Without it, the wrong answers drop to 4 and 3.</p>
+<p>There was one place where markup made things worse, in two cases I found. In the accessibility tree, a tab group exposes only the tab that&#39;s open. The other tabs are hidden until someone clicks them, so their text isn&#39;t there. A reader working from that tree can&#39;t recover alternatives it can&#39;t see. The prose version, which writes every option out, doesn&#39;t have that problem.</p>
+<h2 id="so-what">So... what?</h2><p>These are small-sample, single-corpus, AI-read results, so take them as directions rather than rules. But maybe they&#39;ll help point someone in the right direction.</p>
+<ul>
+<li><strong>Write for chunk boundaries.</strong> Losses came from passages split across chunks, not from markup being stripped. Keep a relation and the text that establishes it close together. This is common tech writing best practice, but we all have cases where the document gets away from us a bit.</li>
+<li><strong>Be careful with tabs.</strong> Anything behind an inactive tab may not exist for a reader working from the accessibility tree.</li>
+<li><strong>Steps may be worth it.</strong> The one hint in favor of markup was numbered steps surviving chunk cuts. It&#39;s thin evidence, but it points the way the advice says.</li>
+<li><strong>Test without your docs first.</strong> If an AI tool can answer a question about your product without your documentation, your documentation isn&#39;t what&#39;s being tested. Run that baseline before you conclude your docs work.</li>
+</ul>
+<h2 id="summary">Summary</h2><p>This all basically boils down to: on a well-known corpus, AI readers can&#39;t tell you whether your formatting survives, because they don&#39;t need your formatting to answer. A good test needs content the reader doesn&#39;t already know, or a human reader.</p>
+<p>I&#39;ve already got some follow up experiments in mind, with doc sets that aren&#39;t in models&#39; training data.</p>
+<p>The design, every amendment, and the data behind these numbers are in the study repository. Its README section <a href="https://github.com/KyleBlankRollins/docs-transduction-study#where-things-stand">Where things stand</a> is the best place to start.</p>
+
+
+        <div class="blog-post-tags">
+  <span class="tags-label eyebrow">Tagged</span>
+  <div class="tag-list">
+
+      <button class="blog-tag" data-tag="experiment">experiment</button>
+
+      <button class="blog-tag" data-tag="technical writing">technical writing</button>
+
+      <button class="blog-tag" data-tag="documentation">documentation</button>
+
+      <button class="blog-tag" data-tag="AI">AI</button>
+
+  </div>
+</div>
+
+        <!--
+  References list for a post. Rendered only when at least one citation is
+  used in the body. Each entry is two lines: the source (title and author),
+  then a mono "actions" line holding the outbound links and the return
+  arrows back to where the source is cited. Styles are in blog-post.css
+  under "Citations and Footnotes".
+-->
+<div class="blog-citations-container">
+  <section class="citations" aria-labelledby="citations-heading">
+    <h2 id="citations-heading">References</h2>
+    <ol class="citations-list">
+
+        <li id="citation-astro-docs" class="citation">
+          <p class="citation-source">
+            <cite class="citation-title">Astro documentation</cite>,
+            <span class="citation-author">Astro</span>
+          </p>
+          <p class="citation-actions">
+            <span class="citation-links">
+
+                <a class="citation-link" href="https://docs.astro.build" target="_blank" rel="noopener">Source</a>
+
+            </span>
+            <span class="citation-backrefs">
+
+                <a class="citation-backref" href="#citation-ref-astro-docs" aria-label="Back to reference">↩</a>
+
+            </span>
+          </p>
+        </li>
+
+        <li id="citation-study-repo" class="citation">
+          <p class="citation-source">
+            <cite class="citation-title">Communicability Under Transduction: study repository</cite>,
+            <span class="citation-author">Kyle Rollins</span>
+          </p>
+          <p class="citation-actions">
+            <span class="citation-links">
+
+                <a class="citation-link" href="https://github.com/KyleBlankRollins/docs-transduction-study" target="_blank" rel="noopener">Source</a>
+
+            </span>
+            <span class="citation-backrefs">
+
+                <a class="citation-backref" href="#citation-ref-study-repo" aria-label="Back to reference">↩</a>
+
+            </span>
+          </p>
+        </li>
+
+    </ol>
+  </section>
+</div>
+
+
+        <kbr-anchor-copy></kbr-anchor-copy>
+      </article>
+    </main>
+    <!--
+  Shared site footer.
+
+  This is the single source of the footer markup. It is injected into both
+  base.html and blog-post.html through the footer template variable, wired up
+  in source/builder/template-processor.ts - which is the one choke point both
+  the production build and the dev server render through. Do not paste this
+  markup into a template; add the variable instead, or every page type grows
+  its own copy.
+
+  Light DOM on purpose, not a Lit component: the footer has to be present in
+  the generated HTML for crawlers and for readers without JavaScript, and a
+  shadow root would leave only an empty custom element in the static output.
+-->
+<footer class="site-footer">
+  <nav class="site-footer-nav" aria-label="Elsewhere on the web">
+    <ul>
+      <li>
+        <a href="https://www.linkedin.com/in/kyle-blank-rollins/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+      </li>
+      <li>
+        <a href="https://github.com/KyleBlankRollins/Web-Portfolio" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </li>
+    </ul>
+  </nav>
+</footer>
+
+    <script type="module" crossorigin="" src="/assets/main-HASH.js"></script>
+
+
+</body></html>
