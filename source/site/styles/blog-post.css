@@ -625,6 +625,49 @@ sup:target .citation-ref {
   }
 }
 
+/* Tables: quiet, not gridded. The header row is in the metadata voice (mono,
+   small caps-style, secondary) over a stronger rule, and each row sits on a
+   hairline. Numbers line up in tabular figures. A table wider than the
+   column scrolls sideways in place instead of pushing the page wide. */
+.blog-post-content > table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  margin: var(--space-md) 0 var(--space-lg);
+}
+
+.blog-post-content table {
+  border-collapse: collapse;
+  font-size: 0.9em;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+  hyphens: manual;
+  -webkit-hyphens: manual;
+}
+
+.blog-post-content :is(th, td) {
+  padding: 0.5em 1.5em 0.5em 0;
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.blog-post-content :is(th, td):last-child {
+  padding-right: 0;
+}
+
+.blog-post-content thead th {
+  padding-bottom: 0.4em;
+  border-bottom-color: var(--color-border-strong);
+  font-family: var(--font-family-mono);
+  font-size: 0.8em;
+  font-weight: var(--font-weight-normal);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+  vertical-align: bottom;
+}
+
 /* A chart before its module loads, or with JavaScript off: the authored
    data table is all there is. Give it readable cells, and cap its height so a
    long table (the unit grid has 229 rows) scrolls in place instead of
@@ -658,21 +701,14 @@ sup:target .citation-ref {
    to the left edge when a wide table scrolls sideways at phone width; the
    other label columns wrap. */
 .blog-post-content kbr-chart table {
-  border-collapse: collapse;
   font-size: var(--font-size-sm);
-  font-variant-numeric: tabular-nums;
   margin-bottom: 0;
 }
 
+/* The figure around the chart shows the title, so the table's caption (the
+   same title, which the builder adds) is for screen readers only: they can
+   reach the table on its own, without the figure. */
 .blog-post-content kbr-chart caption {
-  margin-bottom: var(--space-sm);
-  font-weight: var(--font-weight-medium);
-  text-align: left;
-}
-
-/* Once the chart draws, its own title sits right above; the caption stays
-   for screen readers, who reach the table on its own. */
-.blog-post-content kbr-chart[data-drawn] caption {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -682,10 +718,7 @@ sup:target .citation-ref {
 }
 
 .blog-post-content kbr-chart :is(th, td) {
-  padding: 0.25rem 0.75rem 0.25rem 0;
-  border-bottom: 1px solid var(--color-border);
-  text-align: left;
-  vertical-align: top;
+  padding: 0.3rem 1rem 0.3rem 0;
 }
 
 .blog-post-content kbr-chart :is(th, td):first-child {
@@ -811,4 +844,49 @@ sup:target .citation-ref {
   margin: calc(2rem - 1px) 0;
   border: 0;
   border-top: 2px solid var(--chart-accent);
+}
+
+/* Figures: charts and diagrams. The builder wraps each one in a numbered
+   <figure> with its title, so the frame and the title are plain HTML and
+   look the same before the component's script loads, after, and without
+   JavaScript. A 2px rule opens the figure and a hairline closes it, with
+   more space around it than a paragraph gets, so it reads as an exhibit set
+   into the text rather than more text. The number is in the metadata voice;
+   the title is the figure's heading. */
+.blog-post-content .post-figure {
+  margin: var(--space-xl) 0;
+  padding: var(--space-sm) 0 var(--space-md);
+  border-top: 2px solid var(--color-text-secondary);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.blog-post-content .post-figure > figcaption {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  margin: 0 0 var(--space-md);
+  hyphens: manual;
+  -webkit-hyphens: manual;
+}
+
+.blog-post-content .post-figure-number {
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-sm);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+}
+
+.blog-post-content .post-figure-title {
+  font-size: 1.1em;
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.3;
+  text-wrap: balance;
+  color: var(--color-text);
+}
+
+/* The figure owns the spacing; the components inside it add none. Last in
+   the file so it wins over the components' own pre-upgrade margins. */
+.blog-post-content .post-figure > :is(kbr-chart, kbr-diagram) {
+  margin: 0;
 }

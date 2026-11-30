@@ -191,7 +191,15 @@ export class ContentPreprocessor {
         }
 
         const placeholder = `${COMPONENT_PLACEHOLDER}${components.length}${PLACEHOLDER_END}`;
-        components.push(componentHtml);
+        components.push(
+          inFigure(
+            tagName === "kbr-diagram"
+              ? `<${tagName}${withoutTitle(attributes)}>\n${innerHtml}</${tagName}>\n`
+              : componentHtml,
+            openingTag,
+            components.length + 1
+          )
+        );
 
         return `\n\n${placeholder}\n\n`;
       }
@@ -329,6 +337,39 @@ function findFences(content: string): [number, number][] {
  * Give the chart's table a `<caption>` from the chart's `title`, so the table
  * has an accessible name and readers without JavaScript see the title.
  */
+/**
+ * Wrap a rendered chart or diagram in a numbered figure. The number and the
+ * title are plain HTML in the page, not part of the component, so they look
+ * the same before and after the component's script loads, with JavaScript
+ * off, and if the script fails. The figure's caption also names it for
+ * screen readers.
+ */
+function inFigure(
+  componentHtml: string,
+  openingTag: string,
+  figureNumber: number
+): string {
+  const title = openingAttribute(openingTag, "title")?.trim();
+  const titleHtml = title
+    ? `<span class="post-figure-title">${escapeHtml(title)}</span>`
+    : "";
+
+  return [
+    `<figure class="post-figure" id="figure-${figureNumber}">`,
+    `<figcaption><span class="post-figure-number">Figure ${figureNumber}</span>${titleHtml}</figcaption>`,
+    componentHtml.trimEnd(),
+    `</figure>\n`,
+  ].join("\n");
+}
+
+/**
+ * A diagram's title moves to its figure caption. Left on the element, the
+ * browser would show it as a tooltip over the whole diagram.
+ */
+function withoutTitle(attributes: string): string {
+  return attributes.replace(/\s+title\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/, "");
+}
+
 function withTableCaption(innerHtml: string, openingTag: string): string {
   const title = openingAttribute(openingTag, "title")?.trim();
   if (!title) return innerHtml;

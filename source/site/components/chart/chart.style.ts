@@ -19,11 +19,8 @@ export const chartStyles = css`
     line-height: 1.4;
   }
 
-  figure {
-    margin: 0;
-  }
-
-  figcaption,
+  /* The page's <figure> around the chart carries its number and title (the
+     builder adds it), so the chart itself starts at the legend. */
   .fallback-title {
     margin: 0 0 var(--space-sm);
     color: var(--color-text);

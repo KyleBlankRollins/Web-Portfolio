@@ -43,7 +43,7 @@ A documentation pipeline is a chain of transductions. Here's an example from Ast
 
 Strip the tabs during plain-text extraction and you can end up with three commands in a row, which reads like a sequence: run all three, in order.
 
-<kbr-diagram type="tabs-flatten" caption="Before: three package-manager tabs, one command showing at a time. After the tabs are stripped to plain text: the three commands in a row, which reads as three steps, with the tab labels left as stray text above each one.">
+<kbr-diagram type="tabs-flatten" title="Tabs flattened into plain text" caption="Before: three package-manager tabs, one command showing at a time. After the tabs are stripped to plain text: the three commands in a row, which reads as three steps, with the tab labels left as stray text above each one.">
 
 npm
 
@@ -99,7 +99,7 @@ This changed the nature of the experiment, but it also turned out to be quite in
 
 I predicted that prose would fall further behind markup at each stage down the pipeline because it was losing more structure and relation along the way. It didn't. The prose version scored as well as or better than the marked-up version at every stage, with both AI readers. The gaps were small: the prose version's average score was 0.02 to 0.15 points higher on the 0–3 scale.
 
-<kbr-chart type="dot-plot" style="--chart-reserve-narrow: 489px; --chart-reserve-wide: 394px" title="Markup minus prose: the gap in mean score at each stage" description="Every point is below zero: prose scored as well or better at every stage, with both readers, and the gap did not widen down the pipeline. Six of the eight intervals cross zero." x-label="Markup minus prose, mean score (0–3)" negative-label="prose higher" positive-label="markup higher" note="Dots are differences in mean score; lines are exploratory 95% intervals.">
+<kbr-chart type="dot-plot" style="--chart-reserve-narrow: 420px; --chart-reserve-wide: 351px" title="Markup minus prose: the gap in mean score at each stage" description="Every point is below zero: prose scored as well or better at every stage, with both readers, and the gap did not widen down the pipeline. Six of the eight intervals cross zero." x-label="Markup minus prose, mean score (0–3)" negative-label="prose higher" positive-label="markup higher" note="Dots are differences in mean score; lines are exploratory 95% intervals.">
 
 | Stage              | Reader            | Gap    | 95% low | 95% high |
 | ------------------ | ----------------- | ------ | ------- | -------- |
@@ -118,7 +118,7 @@ When I looked at where the gap came from, it wasn't about getting relations righ
 
 Prose states a relation in a sentence: "These are alternatives; use exactly one." There's something to quote. Markup carries the same relation in structure, such as a tab, a number, or a callout's color, and structure isn't quotable. So my scoring rule, which rewarded quoted support, probably favored prose.
 
-<kbr-chart type="stacked-bar" style="--chart-reserve-narrow: 775px; --chart-reserve-wide: 424px" title="Answers by score at each stage" description="Most answers were correct at every stage. Prose had more answers backed by a quote (score 3), the chunk stage added text-does-not-say answers (score 1) for both versions, and wrong answers stayed rare." annotate="Chunk" annotate-label="wrong">
+<kbr-chart type="stacked-bar" style="--chart-reserve-narrow: 732px; --chart-reserve-wide: 381px" title="Answers by score at each stage" description="Most answers were correct at every stage. Prose had more answers backed by a quote (score 3), the chunk stage added text-does-not-say answers (score 1) for both versions, and wrong answers stayed rare." annotate="Chunk" annotate-label="wrong">
 
 | Reader            | Stage              | Version | 3 quoted | 2 inferred | 1 doesn't say | 0 wrong |
 | ----------------- | ------------------ | ------- | -------- | ---------- | ------------- | ------- |
@@ -151,7 +151,7 @@ GLM got 82% of them right. Claude got 86%. For the package-manager tabs, the tex
 
 So "both versions were answered correctly" mostly measured memory, not whether the relations survived the pipeline. A reader who already knows the relation can't show you whether the text preserved it.
 
-<kbr-chart type="unit-grid" style="--chart-reserve-narrow: 632px; --chart-reserve-wide: 374px" title="Relations each reader answered without the docs" description="GLM-5.3-Flash already knew 192 of the 229 relations and Claude Sonnet 5.5 knew 199, which left 37 and 30 to test." known-label="known" unknown-label="not known" note="One square per relation, in the same order in both grids. Known means answered correctly at least 5 times, out of up to 8 usable answers, with no documentation.">
+<kbr-chart type="unit-grid" style="--chart-reserve-narrow: 585px; --chart-reserve-wide: 330px" title="Relations each reader answered without the docs" description="GLM-5.3-Flash already knew 192 of the 229 relations and Claude Sonnet 5.5 knew 199, which left 37 and 30 to test." known-label="known" unknown-label="not known" note="One square per relation, in the same order in both grids. Known means answered correctly at least 5 times, out of up to 8 usable answers, with no documentation.">
 
 | Relation         | GLM-5.3-Flash | Claude Sonnet 5.5 |
 | ---------------- | ------------- | ----------------- |
@@ -397,9 +397,9 @@ The real test is on the relations the readers _didn't_ already know. Without the
 
 ## Result 3: chunking breaks things
 
-Call an answer a _loss_ if it scored 0 or 1: the reader didn't get the relation from the text. About four in five losses happened at the chunk stage (see the Chunk rows of the score chart above), and almost always for the same reason: the chunk boundary cut the passage in half. I sorted a sample of 40 "the text does not say" answers by cause, with AI help and my review. In 39 of them, the chunk simply didn't contain the text needed to answer.
+Call an answer a _loss_ if it scored 0 or 1: the reader didn't get the relation from the text. About four in five losses happened at the chunk stage (see the Chunk rows in [Figure 3](#figure-3)), and almost always for the same reason: the chunk boundary cut the passage in half. I sorted a sample of 40 "the text does not say" answers by cause, with AI help and my review. In 39 of them, the chunk simply didn't contain the text needed to answer.
 
-<kbr-diagram type="chunk-boundary" cut-label="chunk ends at 1,500 characters" caption="Before: one passage of four steps. After fixed-size chunking: the boundary falls between steps two and three, so the second chunk starts with “Then” and refers to “the new variable” and “the key” without the text they point back to.">
+<kbr-diagram type="chunk-boundary" title="A chunk boundary cutting through a passage" cut-label="chunk ends at 1,500 characters" caption="Before: one passage of four steps. After fixed-size chunking: the boundary falls between steps two and three, so the second chunk starts with “Then” and refers to “the new variable” and “the key” without the text they point back to.">
 
 First, create an API key in your dashboard. Copy it now: the dashboard shows it only once.
 

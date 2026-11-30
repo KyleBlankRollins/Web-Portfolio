@@ -1,4 +1,6 @@
 <p><kbr-admonition type="note">This fixture covers the <strong>block components</strong>.</kbr-admonition></p>
+<figure class="post-figure" id="figure-1">
+<figcaption><span class="post-figure-number">Figure 1</span><span class="post-figure-title">Answers by score &amp; stage</span></figcaption>
 <kbr-chart type="stacked-bar" title="Answers by score & stage" description="Share of answers at each stage, score > 2 first" annotate="Chunk" annotate-label="wrong">
 <table>
 <caption>Answers by score &amp; stage</caption>
@@ -51,7 +53,10 @@
 </tr>
 </tbody></table>
 </kbr-chart>
+</figure>
 <p>A paragraph between the components.</p>
+<figure class="post-figure" id="figure-2">
+<figcaption><span class="post-figure-number">Figure 2</span><span class="post-figure-title">Gap per stage, without blank lines</span></figcaption>
 <kbr-chart type="dot-plot" title="Gap per stage, without blank lines" description="Prose scored higher." x-label="Markup minus prose">
 <table>
 <caption>Gap per stage, without blank lines</caption>
@@ -80,6 +85,9 @@
 </tr>
 </tbody></table>
 </kbr-chart>
+</figure>
+<figure class="post-figure" id="figure-3">
+<figcaption><span class="post-figure-number">Figure 3</span></figcaption>
 <kbr-diagram type="chunk-boundary" cut-label="chunk ends here" caption="Where the chunk boundary falls">
 <p>The start of the passage, with a <a href="sources.html">link to the sources</a>.</p>
 <pre class="language-javascript"><code class="language-javascript"><span class="token keyword">const</span> before <span class="token operator">=</span> <span class="token string">"chunk one"</span><span class="token punctuation">;</span>
@@ -87,6 +95,7 @@
 <span class="token keyword">const</span> after <span class="token operator">=</span> <span class="token string">"chunk two"</span><span class="token punctuation">;</span></code></pre><hr>
 <p><kbr-admonition type="tip">The second chunk starts here.</kbr-admonition></p>
 </kbr-diagram>
+</figure>
 <p>To document the component, show its markup in a fence:</p>
 <pre class="language-html"><code class="language-html"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>kbr-chart</span> <span class="token attr-name">type</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>stacked-bar<span class="token punctuation">"</span></span> <span class="token attr-name">title</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>Example<span class="token punctuation">"</span></span><span class="token punctuation">></span></span>
 

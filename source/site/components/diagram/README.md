@@ -31,11 +31,12 @@ pnpm astro add react
 
 ## Attributes
 
-| Attribute   | Type                                 | Default            | Description                                                                                                                               |
-| ----------- | ------------------------------------ | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `type`      | `'tabs-flatten' \| 'chunk-boundary'` | none               | Which diagram. Required                                                                                                                   |
-| `caption`   | `string`                             | none               | Says what changed between start and end state. It becomes the figure's caption and accessible name. Readers without JavaScript see it too |
-| `cut-label` | `string`                             | `"chunk boundary"` | `chunk-boundary` only: the label on the boundary line                                                                                     |
+| Attribute   | Type                                 | Default            | Description                                                                                                                                         |
+| ----------- | ------------------------------------ | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `type`      | `'tabs-flatten' \| 'chunk-boundary'` | none               | Which diagram. Required                                                                                                                             |
+| `title`     | `string`                             | none               | The diagram's title. The builder moves it into the numbered figure caption it wraps around the diagram (and off the element, so it isn't a tooltip) |
+| `caption`   | `string`                             | none               | Says what changed between start and end state, shown under the diagram. Readers without JavaScript see it too                                       |
+| `cut-label` | `string`                             | `"chunk boundary"` | `chunk-boundary` only: the label on the boundary line                                                                                               |
 
 Write the caption as before and after, because readers without JavaScript only ever see the after.
 
@@ -82,7 +83,7 @@ The end state shows the two halves apart with the boundary line and its label be
 
 ## Accessibility
 
-- The shadow DOM wraps the slotted content in a `<figure>` whose direct-child `<figcaption>` is the caption, so the caption names the figure.
+- The builder wraps the diagram in a numbered `<figure>` (`.post-figure`) whose `<figcaption>` holds "Figure N" and the title, and names the figure. Inside, the shadow DOM lays out the stage, the Play button and the caption paragraph.
 - The button's accessible name is "Play animation", then "Replay animation". It sits on its own row between the content and the caption, at a fixed 2rem height. It is `visibility: hidden` (and so not focusable) until the timeline is ready, and it keeps the width of the longer word when the label changes.
 - The content in the accessibility tree is the authored end state throughout. The animation only moves and fades it, so there is nothing to announce and no live region.
 
@@ -92,7 +93,7 @@ The end state shows the two halves apart with the boundary line and its label be
 - The page's styles for paragraphs and code blocks still apply to the slotted content. The page's normal declarations beat `::slotted()` ones, so the margin overrides are `!important`.
 - Reverting a Flip animation restores the state it started from (the tab layout, as inline transforms), so the component clears the Flip targets' inline styles after every revert.
 - **No shift on upgrade.** `blog-post.css` styles `kbr-diagram:not(:defined)` to the same lengths as the upgraded figure, so the figure is the same height before and after the module loads:
-  - It shows the `caption` attribute with `::after`, at the full width and type the upgraded `figcaption` has.
+  - It shows the `caption` attribute with `::after`, at the full width and type the upgraded caption has.
   - It gives the content the upgraded spacing: tab labels just above their commands, pairs `--space-lg` apart, chunk paragraphs a paragraph gap apart, and the chunk's `<hr>` drawn as the boundary line in the middle of a 4rem cut.
   - When scripts will run (`@media (scripting: enabled)`), it reserves the Play button row (`2rem` plus a `--space-md` gap). Readers without JavaScript never get the button, so their figure has no empty row. Browsers without the `scripting` media feature (before Chrome 120, Safari 17, Firefox 113) don't reserve the row and shift by it on upgrade.
 

@@ -127,11 +127,11 @@ export class KbrDiagram extends LitElement {
     const content = this.content;
 
     return html`
-      <figure>
+      <div class="figure">
         <div class="stage">${this.renderStage(content)}</div>
         ${content ? this.renderPlay() : nothing}
-        ${this.caption ? html`<figcaption>${this.caption}</figcaption>` : nothing}
-      </figure>
+        ${this.caption ? html`<p class="caption">${this.caption}</p>` : nothing}
+      </div>
     `;
   }
 

@@ -102,11 +102,14 @@
 <p>The kind of meaning I cared about is what I&#39;ll call a <em>relation</em>: how two pieces of content connect. This step comes before that one. These commands are alternatives. This warning applies to that command. Formatting often carries relations without saying them in words. A numbered list says &quot;in this order&quot; just by being numbered. Whether a page&#39;s relations still come across at the end of the pipeline is what the title means by <em>communicability</em>.</p>
 <p>A documentation pipeline is a chain of transductions. Here&#39;s an example from Astro&#39;s docs, the set of pages (the <em>corpus</em>) I used for the experiment.<sup id="citation-ref-astro-docs"><a href="#citation-astro-docs" class="citation-ref">[1]</a></sup> Many of its pages show package manager commands in tabs: one each for npm, pnpm, and yarn. The tabs encode a relation: these are alternatives, run exactly one.</p>
 <p>Strip the tabs during plain-text extraction and you can end up with three commands in a row, which reads like a sequence: run all three, in order.</p>
+<figure class="post-figure" id="figure-1">
+<figcaption><span class="post-figure-number">Figure 1</span><span class="post-figure-title">Tabs flattened into plain text</span></figcaption>
 <kbr-diagram type="tabs-flatten" caption="Before: three package-manager tabs, one command showing at a time. After the tabs are stripped to plain text: the three commands in a row, which reads as three steps, with the tab labels left as stray text above each one.">
 <p>npm</p>
 <pre class="language-bash"><code class="language-bash">npx astro <span class="token function">add</span> react</code></pre><p>pnpm</p>
 <pre class="language-bash"><code class="language-bash"><span class="token function">pnpm</span> astro <span class="token function">add</span> react</code></pre><p>Yarn</p>
 <pre class="language-bash"><code class="language-bash"><span class="token function">yarn</span> astro <span class="token function">add</span> react</code></pre></kbr-diagram>
+</figure>
 <p>No words are lost, but the relation is swapped for a different, wrong one. (In my own pipeline it was never quite that clean: the tab labels survived as stray text above each command.) That kind of failure, meaning that&#39;s wrong but won&#39;t break any linters, is what I wanted to test.</p>
 <h2 id="how-the-experiment-worked">How the experiment worked</h2><p>I took 12 pages of Astro&#39;s documentation and made a second version of each. The second version is exactly the same, but its relations are in prose instead of markup. For example, a steps component became a paragraph (&quot;First, … Second, … Finally, …&quot;) and tabs became &quot;If you are using npm: …&quot;, etc.</p>
 <p>Then I pushed both versions through the same four-stage pipeline:</p>
@@ -145,7 +148,9 @@
 <h2 id="the-plan-changed-ai-readers-instead-of-me">The plan changed: AI readers instead of me</h2><p>The original design had me answering every question by hand. I really wanted a human in the loop. Unfortunately, I didn&#39;t have the time. In the interest of ever completing the experiment, I amended the design to use two AI models as readers instead: GLM-5.3-Flash, a lightweight model from Z.ai, and Anthropic&#39;s Claude Sonnet 5.5. Each model answered the same 1,832 questions (229 relations × 2 versions × 4 stages). Every question ran in a fresh session, so no answer could leak into the next one. Five answers per model came back malformed or not at all, leaving 1,827 each.</p>
 <p>This changed the nature of the experiment, but it also turned out to be quite informative.</p>
 <h2 id="result-1-markup-didnt-help">Result 1: markup didn&#39;t help</h2><p>I predicted that prose would fall further behind markup at each stage down the pipeline because it was losing more structure and relation along the way. It didn&#39;t. The prose version scored as well as or better than the marked-up version at every stage, with both AI readers. The gaps were small: the prose version&#39;s average score was 0.02 to 0.15 points higher on the 0–3 scale.</p>
-<kbr-chart type="dot-plot" style="--chart-reserve-narrow: 489px; --chart-reserve-wide: 394px" title="Markup minus prose: the gap in mean score at each stage" description="Every point is below zero: prose scored as well or better at every stage, with both readers, and the gap did not widen down the pipeline. Six of the eight intervals cross zero." x-label="Markup minus prose, mean score (0–3)" negative-label="prose higher" positive-label="markup higher" note="Dots are differences in mean score; lines are exploratory 95% intervals.">
+<figure class="post-figure" id="figure-2">
+<figcaption><span class="post-figure-number">Figure 2</span><span class="post-figure-title">Markup minus prose: the gap in mean score at each stage</span></figcaption>
+<kbr-chart type="dot-plot" style="--chart-reserve-narrow: 420px; --chart-reserve-wide: 351px" title="Markup minus prose: the gap in mean score at each stage" description="Every point is below zero: prose scored as well or better at every stage, with both readers, and the gap did not widen down the pipeline. Six of the eight intervals cross zero." x-label="Markup minus prose, mean score (0–3)" negative-label="prose higher" positive-label="markup higher" note="Dots are differences in mean score; lines are exploratory 95% intervals.">
 <table>
 <caption>Markup minus prose: the gap in mean score at each stage</caption>
 <thead>
@@ -215,9 +220,12 @@
 </tr>
 </tbody></table>
 </kbr-chart>
+</figure>
 <p>When I looked at where the gap came from, it wasn&#39;t about getting relations right. Both versions were answered correctly at nearly the same rate, within 2 percentage points at every stage. Almost all of the difference was between scores 3 and 2: whether the right answer could be backed by a quote.</p>
 <p>Prose states a relation in a sentence: &quot;These are alternatives; use exactly one.&quot; There&#39;s something to quote. Markup carries the same relation in structure, such as a tab, a number, or a callout&#39;s color, and structure isn&#39;t quotable. So my scoring rule, which rewarded quoted support, probably favored prose.</p>
-<kbr-chart type="stacked-bar" style="--chart-reserve-narrow: 775px; --chart-reserve-wide: 424px" title="Answers by score at each stage" description="Most answers were correct at every stage. Prose had more answers backed by a quote (score 3), the chunk stage added text-does-not-say answers (score 1) for both versions, and wrong answers stayed rare." annotate="Chunk" annotate-label="wrong">
+<figure class="post-figure" id="figure-3">
+<figcaption><span class="post-figure-number">Figure 3</span><span class="post-figure-title">Answers by score at each stage</span></figcaption>
+<kbr-chart type="stacked-bar" style="--chart-reserve-narrow: 732px; --chart-reserve-wide: 381px" title="Answers by score at each stage" description="Most answers were correct at every stage. Prose had more answers backed by a quote (score 3), the chunk stage added text-does-not-say answers (score 1) for both versions, and wrong answers stayed rare." annotate="Chunk" annotate-label="wrong">
 <table>
 <caption>Answers by score at each stage</caption>
 <thead>
@@ -377,11 +385,14 @@
 </tr>
 </tbody></table>
 </kbr-chart>
+</figure>
 <p>That&#39;s flaw #1 in the experiment.</p>
 <h2 id="result-2-the-readers-already-knew-the-answers">Result 2: the readers already knew the answers</h2><p>A human reader who&#39;d never used Astro would need the docs to answer these questions. An AI model might not, because it may have read Astro&#39;s docs during training. So I asked the same questions with no documentation attached at all.</p>
 <p>GLM got 82% of them right. Claude got 86%. For the package-manager tabs, the textbook example of &quot;structure carries the meaning&quot;, they got 97–98% right without even seeing the page. Astro&#39;s docs are almost certainly in the models&#39; training data. They knew the answers before they read anything.</p>
 <p>So &quot;both versions were answered correctly&quot; mostly measured memory, not whether the relations survived the pipeline. A reader who already knows the relation can&#39;t show you whether the text preserved it.</p>
-<kbr-chart type="unit-grid" style="--chart-reserve-narrow: 632px; --chart-reserve-wide: 374px" title="Relations each reader answered without the docs" description="GLM-5.3-Flash already knew 192 of the 229 relations and Claude Sonnet 5.5 knew 199, which left 37 and 30 to test." known-label="known" unknown-label="not known" note="One square per relation, in the same order in both grids. Known means answered correctly at least 5 times, out of up to 8 usable answers, with no documentation.">
+<figure class="post-figure" id="figure-4">
+<figcaption><span class="post-figure-number">Figure 4</span><span class="post-figure-title">Relations each reader answered without the docs</span></figcaption>
+<kbr-chart type="unit-grid" style="--chart-reserve-narrow: 585px; --chart-reserve-wide: 330px" title="Relations each reader answered without the docs" description="GLM-5.3-Flash already knew 192 of the 229 relations and Claude Sonnet 5.5 knew 199, which left 37 and 30 to test." known-label="known" unknown-label="not known" note="One square per relation, in the same order in both grids. Known means answered correctly at least 5 times, out of up to 8 usable answers, with no documentation.">
 <table>
 <caption>Relations each reader answered without the docs</caption>
 <thead>
@@ -1538,6 +1549,7 @@
 </tr>
 </tbody></table>
 </kbr-chart>
+</figure>
 <p>That&#39;s flaw #2.</p>
 <p>The real test is on the relations the readers <em>didn&#39;t</em> already know. Without the docs, each relation&#39;s question was asked 8 times, once for each version and stage, and I counted the relation as known if the model got it right at least 5 times. That left 37 of the 229 relations unknown for GLM and 30 for Claude. On those:</p>
 <ul>
@@ -1545,7 +1557,9 @@
 <li><strong>Numbered steps may hold up slightly better when text is chopped into chunks, but the evidence is weak.</strong> For GLM it came down to two step sequences, and for Claude to one of those same two. In one, a chunk boundary cut the prose version&#39;s passage but not the numbered one. In the other, both were cut, and only the numbered version stayed answerable. Definitely worth testing more.</li>
 <li><strong>Prose was still more quotable</strong> at most stages.</li>
 </ul>
-<h2 id="result-3-chunking-breaks-things">Result 3: chunking breaks things</h2><p>Call an answer a <em>loss</em> if it scored 0 or 1: the reader didn&#39;t get the relation from the text. About four in five losses happened at the chunk stage (see the Chunk rows of the score chart above), and almost always for the same reason: the chunk boundary cut the passage in half. I sorted a sample of 40 &quot;the text does not say&quot; answers by cause, with AI help and my review. In 39 of them, the chunk simply didn&#39;t contain the text needed to answer.</p>
+<h2 id="result-3-chunking-breaks-things">Result 3: chunking breaks things</h2><p>Call an answer a <em>loss</em> if it scored 0 or 1: the reader didn&#39;t get the relation from the text. About four in five losses happened at the chunk stage (see the Chunk rows in <a href="#figure-3">Figure 3</a>), and almost always for the same reason: the chunk boundary cut the passage in half. I sorted a sample of 40 &quot;the text does not say&quot; answers by cause, with AI help and my review. In 39 of them, the chunk simply didn&#39;t contain the text needed to answer.</p>
+<figure class="post-figure" id="figure-5">
+<figcaption><span class="post-figure-number">Figure 5</span><span class="post-figure-title">A chunk boundary cutting through a passage</span></figcaption>
 <kbr-diagram type="chunk-boundary" cut-label="chunk ends at 1,500 characters" caption="Before: one passage of four steps. After fixed-size chunking: the boundary falls between steps two and three, so the second chunk starts with “Then” and refers to “the new variable” and “the key” without the text they point back to.">
 <p>First, create an API key in your dashboard. Copy it now: the dashboard shows it only once.</p>
 <p>Next, add the key to your project&#39;s <code>.env</code> file as <code>PUBLIC_API_KEY</code>.</p>
@@ -1553,6 +1567,7 @@
 <p>Then restart the dev server so it picks up the new variable.</p>
 <p>Finally, load any page that calls the API to check that the key works.</p>
 </kbr-diagram>
+</figure>
 <p>The failure I set out to find, a wrong relation with nothing to signal it, was rare. At the chunk stage, a lost relation became &quot;the text does not say&quot; seven to nine times as often as it became a wrong answer (42 to 6 for one reader, 43 to 5 for the other). Some of those wrong answers trace back to one badly worded question of mine. Without it, the wrong answers drop to 4 and 3.</p>
 <p>There was one place where markup made things worse, in two cases I found. In the accessibility tree, a tab group exposes only the tab that&#39;s open. The other tabs are hidden until someone clicks them, so their text isn&#39;t there. A reader working from that tree can&#39;t recover alternatives it can&#39;t see. The prose version, which writes every option out, doesn&#39;t have that problem.</p>
 <h2 id="so-what">So... what?</h2><p>These are small-sample, single-corpus, AI-read results, so take them as directions rather than rules. But maybe they&#39;ll help point someone in the right direction.</p>

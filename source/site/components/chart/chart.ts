@@ -331,8 +331,7 @@ export class KbrChart extends LitElement {
     const descId = `${this.idBase}-desc`;
 
     return html`
-      <figure>
-        ${this.chartTitle ? html`<figcaption>${this.chartTitle}</figcaption>` : nothing}
+      <div class="chart">
         ${
           scene.legend.length > 0
             ? html`<ul class="legend">
@@ -370,7 +369,7 @@ export class KbrChart extends LitElement {
             <slot @slotchange=${this.onSlotChange}></slot>
           </div>
         </details>
-      </figure>
+      </div>
     `;
   }
 }

@@ -5,7 +5,8 @@
 - Without JavaScript the element never upgrades, so the reader sees the table as written.
 - With JavaScript the chart draws, and the same table moves into a "Show the data" disclosure under it (slotted, not copied).
 - A table that doesn't match its type's contract draws no chart. The element logs a `console.error` naming the row, column and cell, and shows the table with the title (unless the table has a `<caption>`, which the builder adds from `title`) and the note.
-- Once the chart draws, the element carries a `data-drawn` attribute. `blog-post.css` uses it to hide the table's caption visually (the chart's own title is right above), keeping it for screen readers.
+- Once the chart draws, the element carries a `data-drawn` attribute.
+- The builder wraps the chart in a numbered `<figure>` (`.post-figure`) whose `<figcaption>` holds "Figure N" and the title, so the chart itself doesn't draw a title. `blog-post.css` hides the table's caption visually inside the figure, keeping it for screen readers who reach the table on its own.
 
 `main.ts` imports this module only when a page has a `kbr-chart`, so other pages don't load it. The charts don't animate and have no tooltips. Every value is in the table.
 
@@ -27,18 +28,18 @@ The builder block-parses the Markdown inside the element, so the table becomes a
 
 ## Attributes
 
-| Attribute                          | Types       | Description                                                                                                                                           |
-| ---------------------------------- | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `type`                             | all         | `stacked-bar`, `dot-plot` or `unit-grid` (required)                                                                                                   |
-| `title`                            | all         | The figure's caption and the SVG's `<title>`. It is removed from the host once read, so the browser doesn't show it as a tooltip over the whole chart |
-| `description`                      | all         | The takeaway, for the SVG's `<desc>`. State the finding, not the numbers: the table has those                                                         |
-| `note`                             | all         | Optional small print under the chart, such as what the intervals are                                                                                  |
-| `annotate`                         | stacked-bar | A group (second column) whose score-0 segments get a direct label: "_label_: _count_ of _total_", summed over that group's bars in each panel         |
-| `annotate-label`                   | stacked-bar | The word before the count, such as `wrong` (default `score 0`)                                                                                        |
-| `x-label`                          | dot-plot    | Axis title under the ticks                                                                                                                            |
-| `negative-label`, `positive-label` | dot-plot    | What left and right of zero mean, printed at the ends of the axis with arrows                                                                         |
-| `known-label`, `unknown-label`     | unit-grid   | Words for filled and outlined cells (defaults `known`, `not known`), used in the counts and the legend                                                |
-| `style`                            | all         | Optional reserved heights, `--chart-reserve-narrow` and `--chart-reserve-wide`. See "Reserved height"                                                 |
+| Attribute                          | Types       | Description                                                                                                                                                                                                 |
+| ---------------------------------- | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `type`                             | all         | `stacked-bar`, `dot-plot` or `unit-grid` (required)                                                                                                                                                         |
+| `title`                            | all         | The title in the figure caption the builder adds, the table's `<caption>`, and the SVG's `<title>`. It is removed from the host once read, so the browser doesn't show it as a tooltip over the whole chart |
+| `description`                      | all         | The takeaway, for the SVG's `<desc>`. State the finding, not the numbers: the table has those                                                                                                               |
+| `note`                             | all         | Optional small print under the chart, such as what the intervals are                                                                                                                                        |
+| `annotate`                         | stacked-bar | A group (second column) whose score-0 segments get a direct label: "_label_: _count_ of _total_", summed over that group's bars in each panel                                                               |
+| `annotate-label`                   | stacked-bar | The word before the count, such as `wrong` (default `score 0`)                                                                                                                                              |
+| `x-label`                          | dot-plot    | Axis title under the ticks                                                                                                                                                                                  |
+| `negative-label`, `positive-label` | dot-plot    | What left and right of zero mean, printed at the ends of the axis with arrows                                                                                                                               |
+| `known-label`, `unknown-label`     | unit-grid   | Words for filled and outlined cells (defaults `known`, `not known`), used in the counts and the legend                                                                                                      |
+| `style`                            | all         | Optional reserved heights, `--chart-reserve-narrow` and `--chart-reserve-wide`. See "Reserved height"                                                                                                       |
 
 ## Table contracts
 
@@ -129,4 +130,4 @@ Each chart has exactly two heights: one for a column of 520px or more (panels si
 
 The column is the viewport less 2 x 18px, so the switch is at a 556px viewport. To get the numbers, build the site, open the page at 375px and at 720px wide, and read each upgraded chart's `getBoundingClientRect().height`. The chart's heights are the same in every theme and color scheme: the chart fixes its own line height and heading size so a scheme's larger body text doesn't change them.
 
-What still differs: below 520px, the title, legend and note wrap differently at different widths. The heights above are exact from 360px to 430px (phones). At 320px the charts are up to 26px taller than reserved, and near 540px up to 47px shorter. Leave out the attribute and the element keeps the 28rem scroll box.
+The title is outside the chart (in the figure caption), so it isn't part of these heights. What still differs: below 520px, the legend and note wrap differently at different widths. The heights above are exact from 360px to 430px (phones). At 320px the charts are up to 26px taller than reserved, and near 540px up to 47px shorter. Leave out the attribute and the element keeps the 28rem scroll box.

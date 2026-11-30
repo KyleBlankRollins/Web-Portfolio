@@ -109,7 +109,22 @@ describe("ContentPreprocessor block components", () => {
     `<table>\n${caption ? `<caption>${caption}</caption>\n` : ""}${tableRows}`;
   const chartOpen =
     '<kbr-chart type="stacked-bar" title="Answers by score" description="Share of answers, score > 2 first">';
-  const chartHtml = `${chartOpen}\n${tableHtml("Answers by score")}</kbr-chart>\n`;
+  /** The numbered figure the builder wraps around each chart and diagram. */
+  const figure = (n: number, title: string | undefined, component: string) =>
+    [
+      `<figure class="post-figure" id="figure-${n}">`,
+      `<figcaption><span class="post-figure-number">Figure ${n}</span>${
+        title ? `<span class="post-figure-title">${title}</span>` : ""
+      }</figcaption>`,
+      component.trimEnd(),
+      "</figure>",
+      "",
+    ].join("\n");
+  const chartHtml = figure(
+    1,
+    "Answers by score",
+    `${chartOpen}\n${tableHtml("Answers by score")}</kbr-chart>\n`
+  );
   const chart = (title: string, rows = table) =>
     `<kbr-chart type="stacked-bar" title="${title}">\n${rows}\n</kbr-chart>`;
 
@@ -124,15 +139,22 @@ describe("ContentPreprocessor block components", () => {
   it("preserves attributes unchanged and escapes the caption", () => {
     const opening =
       "<kbr-chart\n  type=\"stacked-bar\"\n  title='Score > 2 &amp; <b>up</b>'\n  data-unit=percent\n  hidden>";
+    const escaped = "Score &gt; 2 &amp; &lt;b&gt;up&lt;/b&gt;";
     expect(render(`${opening}\n${table}\n</kbr-chart>`)).toBe(
-      `${opening}\n${tableHtml("Score &gt; 2 &amp; &lt;b&gt;up&lt;/b&gt;")}</kbr-chart>\n`
+      figure(1, escaped, `${opening}\n${tableHtml(escaped)}</kbr-chart>\n`)
     );
   });
 
   it("adds no caption to a chart without a title", () => {
     expect(
       render(`<kbr-chart type="stacked-bar">\n${table}\n</kbr-chart>`)
-    ).toBe(`<kbr-chart type="stacked-bar">\n${tableHtml()}</kbr-chart>\n`);
+    ).toBe(
+      figure(
+        1,
+        undefined,
+        `<kbr-chart type="stacked-bar">\n${tableHtml()}</kbr-chart>\n`
+      )
+    );
   });
 
   it("renders paragraphs and code blocks inside a diagram as blocks", () => {
@@ -155,6 +177,8 @@ describe("ContentPreprocessor block components", () => {
     expect(render(`Before.\n\n${diagram}\n\nAfter.`)).toBe(
       [
         "<p>Before.</p>",
+        '<figure class="post-figure" id="figure-1">',
+        '<figcaption><span class="post-figure-number">Figure 1</span></figcaption>',
         '<kbr-diagram type="chunk-boundary" caption="Where the chunk splits">',
         "<p>The <strong>end state</strong>, in plain HTML.</p>",
         '<pre><code class="language-js">const first = 1;',
@@ -164,9 +188,30 @@ describe("ContentPreprocessor block components", () => {
         "<hr>",
         "<p>A second paragraph.</p>",
         "</kbr-diagram>",
+        "</figure>",
         "<p>After.</p>",
         "",
       ].join("\n")
+    );
+  });
+
+  it("numbers figures in order and moves a diagram's title to its caption", () => {
+    const diagram = [
+      '<kbr-diagram type="chunk-boundary" title="The cut &amp; after" caption="C">',
+      "Before the cut.",
+      "",
+      "---",
+      "",
+      "After the cut.",
+      "</kbr-diagram>",
+    ].join("\n");
+    const html = render([chart("One"), "", diagram].join("\n"));
+
+    expect(html).toContain(
+      '<figure class="post-figure" id="figure-1">\n<figcaption><span class="post-figure-number">Figure 1</span><span class="post-figure-title">One</span></figcaption>\n<kbr-chart type="stacked-bar" title="One">'
+    );
+    expect(html).toContain(
+      '<figure class="post-figure" id="figure-2">\n<figcaption><span class="post-figure-number">Figure 2</span><span class="post-figure-title">The cut &amp; after</span></figcaption>\n<kbr-diagram type="chunk-boundary" caption="C">'
     );
   });
 
@@ -185,7 +230,7 @@ describe("ContentPreprocessor block components", () => {
     expect(html.match(/<\/kbr-chart>/g)).toHaveLength(2);
     expect(html.match(/<table>/g)).toHaveLength(2);
     expect(html).toMatch(
-      /<kbr-chart type="stacked-bar" title="First">\n<table>\n<caption>First[\s\S]*A1[\s\S]*<\/table>\n<\/kbr-chart>\n<p>Between the charts.<\/p>\n<kbr-chart type="stacked-bar" title="Second">\n<table>\n<caption>Second[\s\S]*B1[\s\S]*<\/table>\n<\/kbr-chart>\n$/
+      /<figure class="post-figure" id="figure-1">\n<figcaption>[\s\S]*?First<\/span><\/figcaption>\n<kbr-chart type="stacked-bar" title="First">\n<table>\n<caption>First[\s\S]*A1[\s\S]*<\/table>\n<\/kbr-chart>\n<\/figure>\n<p>Between the charts.<\/p>\n<figure class="post-figure" id="figure-2">\n<figcaption>[\s\S]*?Second<\/span><\/figcaption>\n<kbr-chart type="stacked-bar" title="Second">\n<table>\n<caption>Second[\s\S]*B1[\s\S]*<\/table>\n<\/kbr-chart>\n<\/figure>\n$/
     );
   });
 
@@ -201,7 +246,11 @@ describe("ContentPreprocessor block components", () => {
         `<kbr-chart type="stacked-bar" title="T">\n${admonition}\n\n${table}\n</kbr-chart>`
       )
     ).toBe(
-      `<kbr-chart type="stacked-bar" title="T">\n${admonitionHtml}${tableHtml("T")}</kbr-chart>\n`
+      figure(
+        1,
+        "T",
+        `<kbr-chart type="stacked-bar" title="T">\n${admonitionHtml}${tableHtml("T")}</kbr-chart>\n`
+      )
     );
   });
 
@@ -218,8 +267,11 @@ describe("ContentPreprocessor block components", () => {
     expect(html).toBe(
       [
         '<p><kbr-admonition type="note">Before the chart.</kbr-admonition></p>',
+        '<figure class="post-figure" id="figure-1">',
+        '<figcaption><span class="post-figure-number">Figure 1</span><span class="post-figure-title">T</span></figcaption>',
         '<kbr-chart type="stacked-bar" title="T">',
         `${tableHtml("T")}</kbr-chart>`,
+        "</figure>",
         '<p><kbr-admonition type="warning">After the chart.</kbr-admonition></p>',
         "",
       ].join("\n")

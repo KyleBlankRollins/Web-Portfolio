@@ -28,7 +28,9 @@ export const diagramStyles = css`
      The caption wraps the same as the pre-upgrade ::after caption, and the
      button row is a fixed height that blog-post.css reserves when scripts
      run. */
-  figure {
+  /* The page's <figure> around the diagram carries its number and title
+     (the builder adds it); this is the diagram's own layout inside it. */
+  .figure {
     margin: 0;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -37,7 +39,7 @@ export const diagramStyles = css`
   }
 
   .stage,
-  figcaption {
+  .caption {
     justify-self: stretch;
   }
 
@@ -47,7 +49,8 @@ export const diagramStyles = css`
 
   /* --- Controls and caption --------------------------------------------- */
 
-  figcaption {
+  .caption {
+    margin: 0;
     min-width: 0;
     font-size: 0.85em;
     line-height: 1.45;
