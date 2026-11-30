@@ -1,6 +1,6 @@
 +++
 title = "Communicability Under Transduction"
-description = "I tested whether documentation formatting, like numbered steps and tabs, helps meaning survive the pipelines that feed AI tools. The answer was mostly no."
+description = "I tested whether documentation formatting, like numbered steps and tabs, helps meaning survive the pipelines that feed AI tools. The answer was mostly no in my flawed experiment."
 keywords = "experiment, pre-registration, technical writing, documentation, semiotics, AI"
 date = ""
 tags = ["experiment", "technical writing", "documentation", "AI"]
@@ -43,6 +43,28 @@ A documentation pipeline is a chain of transductions. Here's an example from Ast
 
 Strip the tabs during plain-text extraction and you can end up with three commands in a row, which reads like a sequence: run all three, in order.
 
+<kbr-diagram type="tabs-flatten" caption="Before: three package-manager tabs, one command showing at a time. After the tabs are stripped to plain text: the three commands in a row, which reads as three steps, with the tab labels left as stray text above each one.">
+
+npm
+
+```sh
+npx astro add react
+```
+
+pnpm
+
+```sh
+pnpm astro add react
+```
+
+Yarn
+
+```sh
+yarn astro add react
+```
+
+</kbr-diagram>
+
 No words are lost, but the relation is swapped for a different, wrong one. (In my own pipeline it was never quite that clean: the tab labels survived as stray text above each command.) That kind of failure, meaning that's wrong but won't break any linters, is what I wanted to test.
 
 ## How the experiment worked
@@ -77,9 +99,47 @@ This changed the nature of the experiment, but it also turned out to be quite in
 
 I predicted that prose would fall further behind markup at each stage down the pipeline because it was losing more structure and relation along the way. It didn't. The prose version scored as well as or better than the marked-up version at every stage, with both AI readers. The gaps were small: the prose version's average score was 0.02 to 0.15 points higher on the 0–3 scale.
 
+<kbr-chart type="dot-plot" style="--chart-reserve-narrow: 489px; --chart-reserve-wide: 394px" title="Markup minus prose: the gap in mean score at each stage" description="Every point is below zero: prose scored as well or better at every stage, with both readers, and the gap did not widen down the pipeline. Six of the eight intervals cross zero." x-label="Markup minus prose, mean score (0–3)" negative-label="prose higher" positive-label="markup higher" note="Dots are differences in mean score; lines are exploratory 95% intervals.">
+
+| Stage              | Reader            | Gap    | 95% low | 95% high |
+| ------------------ | ----------------- | ------ | ------- | -------- |
+| Compiled HTML      | GLM-5.3-Flash     | -0.149 | -0.190  | -0.104   |
+| Compiled HTML      | Claude Sonnet 5.5 | -0.053 | -0.144  | 0.022    |
+| Accessibility tree | GLM-5.3-Flash     | -0.101 | -0.202  | -0.014   |
+| Accessibility tree | Claude Sonnet 5.5 | -0.057 | -0.167  | 0.049    |
+| Plain text         | GLM-5.3-Flash     | -0.071 | -0.152  | 0.009    |
+| Plain text         | Claude Sonnet 5.5 | -0.083 | -0.188  | 0.005    |
+| Chunk              | GLM-5.3-Flash     | -0.044 | -0.153  | 0.068    |
+| Chunk              | Claude Sonnet 5.5 | -0.022 | -0.115  | 0.074    |
+
+</kbr-chart>
+
 When I looked at where the gap came from, it wasn't about getting relations right. Both versions were answered correctly at nearly the same rate, within 2 percentage points at every stage. Almost all of the difference was between scores 3 and 2: whether the right answer could be backed by a quote.
 
 Prose states a relation in a sentence: "These are alternatives; use exactly one." There's something to quote. Markup carries the same relation in structure, such as a tab, a number, or a callout's color, and structure isn't quotable. So my scoring rule, which rewarded quoted support, probably favored prose.
+
+<kbr-chart type="stacked-bar" style="--chart-reserve-narrow: 775px; --chart-reserve-wide: 424px" title="Answers by score at each stage" description="Most answers were correct at every stage. Prose had more answers backed by a quote (score 3), the chunk stage added text-does-not-say answers (score 1) for both versions, and wrong answers stayed rare." annotate="Chunk" annotate-label="wrong">
+
+| Reader            | Stage              | Version | 3 quoted | 2 inferred | 1 doesn't say | 0 wrong |
+| ----------------- | ------------------ | ------- | -------- | ---------- | ------------- | ------- |
+| GLM-5.3-Flash     | Compiled HTML      | Markup  | 96       | 132        | 0             | 1       |
+| GLM-5.3-Flash     | Compiled HTML      | Prose   | 129      | 98         | 0             | 1       |
+| GLM-5.3-Flash     | Accessibility tree | Markup  | 109      | 113        | 3             | 3       |
+| GLM-5.3-Flash     | Accessibility tree | Prose   | 127      | 99         | 2             | 1       |
+| GLM-5.3-Flash     | Plain text         | Markup  | 176      | 50         | 0             | 1       |
+| GLM-5.3-Flash     | Plain text         | Prose   | 193      | 34         | 0             | 1       |
+| GLM-5.3-Flash     | Chunk              | Markup  | 161      | 46         | 20            | 2       |
+| GLM-5.3-Flash     | Chunk              | Prose   | 177      | 26         | 22            | 4       |
+| Claude Sonnet 5.5 | Compiled HTML      | Markup  | 190      | 38         | 0             | 0       |
+| Claude Sonnet 5.5 | Compiled HTML      | Prose   | 203      | 23         | 0             | 1       |
+| Claude Sonnet 5.5 | Accessibility tree | Markup  | 143      | 81         | 4             | 1       |
+| Claude Sonnet 5.5 | Accessibility tree | Prose   | 155      | 70         | 3             | 1       |
+| Claude Sonnet 5.5 | Plain text         | Markup  | 196      | 32         | 0             | 1       |
+| Claude Sonnet 5.5 | Plain text         | Prose   | 215      | 13         | 0             | 0       |
+| Claude Sonnet 5.5 | Chunk              | Markup  | 170      | 34         | 21            | 3       |
+| Claude Sonnet 5.5 | Chunk              | Prose   | 175      | 30         | 22            | 2       |
+
+</kbr-chart>
 
 That's flaw #1 in the experiment.
 
@@ -91,6 +151,242 @@ GLM got 82% of them right. Claude got 86%. For the package-manager tabs, the tex
 
 So "both versions were answered correctly" mostly measured memory, not whether the relations survived the pipeline. A reader who already knows the relation can't show you whether the text preserved it.
 
+<kbr-chart type="unit-grid" style="--chart-reserve-narrow: 632px; --chart-reserve-wide: 374px" title="Relations each reader answered without the docs" description="GLM-5.3-Flash already knew 192 of the 229 relations and Claude Sonnet 5.5 knew 199, which left 37 and 30 to test." known-label="known" unknown-label="not known" note="One square per relation, in the same order in both grids. Known means answered correctly at least 5 times, out of up to 8 usable answers, with no documentation.">
+
+| Relation         | GLM-5.3-Flash | Claude Sonnet 5.5 |
+| ---------------- | ------------- | ----------------- |
+| S01-O1-at-005129 | yes           | no                |
+| S01-O1-at-008267 | yes           | yes               |
+| S01-O1-at-016972 | yes           | no                |
+| S01-O1-at-018228 | yes           | yes               |
+| S01-O2-at-003064 | yes           | yes               |
+| S01-O2-at-011443 | yes           | yes               |
+| S01-O2-at-011756 | yes           | yes               |
+| S01-O2-at-013900 | yes           | yes               |
+| S01-O2-at-014362 | yes           | yes               |
+| S01-O2-at-015015 | no            | no                |
+| S01-R1-001       | yes           | yes               |
+| S01-R1-002       | yes           | yes               |
+| S01-R1-003       | yes           | yes               |
+| S01-R2-001       | yes           | yes               |
+| S01-R2-002       | yes           | yes               |
+| S01-R2-003       | yes           | yes               |
+| S01-R2-004       | yes           | yes               |
+| S01-R2-005       | yes           | yes               |
+| S01-R2-006       | yes           | yes               |
+| S01-R2-007       | yes           | yes               |
+| S01-R2-008       | yes           | yes               |
+| S01-R2-009       | yes           | yes               |
+| S01-R3-001       | yes           | yes               |
+| S01-R3-002       | yes           | yes               |
+| S01-R3-003       | yes           | yes               |
+| S01-R3-004       | yes           | yes               |
+| S01-R3-005       | yes           | yes               |
+| S01-R3-006       | yes           | yes               |
+| S01-R3-007       | no            | yes               |
+| S01-R4-001       | yes           | yes               |
+| S02-O1-at-000623 | yes           | yes               |
+| S02-O1-at-001369 | yes           | yes               |
+| S02-O1-at-003004 | yes           | yes               |
+| S02-O1-at-004985 | yes           | yes               |
+| S02-O1-at-005549 | yes           | yes               |
+| S02-O1-at-010581 | yes           | yes               |
+| S02-O1-at-014061 | yes           | yes               |
+| S02-O1-at-014616 | yes           | yes               |
+| S02-O1-at-014715 | yes           | yes               |
+| S02-O1-at-016574 | yes           | yes               |
+| S02-O2-at-002099 | yes           | yes               |
+| S02-O2-at-003591 | yes           | yes               |
+| S02-O2-at-006250 | yes           | yes               |
+| S02-O2-at-007892 | yes           | no                |
+| S02-O2-at-009228 | no            | yes               |
+| S02-O2-at-009777 | yes           | yes               |
+| S02-O2-at-012079 | yes           | yes               |
+| S02-R1-001       | no            | yes               |
+| S02-R1-002       | yes           | no                |
+| S02-R1-003       | yes           | yes               |
+| S02-R1-004       | no            | yes               |
+| S02-R1-005       | yes           | yes               |
+| S02-R2-001       | yes           | yes               |
+| S02-R3-001       | no            | no                |
+| S02-R3-002       | yes           | yes               |
+| S03-O2-at-002497 | yes           | yes               |
+| S03-R2-001       | yes           | yes               |
+| S03-R2-002       | yes           | yes               |
+| S03-R2-003       | yes           | yes               |
+| S03-R2-004       | yes           | yes               |
+| S03-R2-005       | yes           | yes               |
+| S03-R2-006       | yes           | yes               |
+| S03-R2-007       | yes           | yes               |
+| S03-R3-001       | yes           | yes               |
+| S03-R3-002       | yes           | yes               |
+| S03-R3-003       | yes           | yes               |
+| S03-R3-004       | yes           | yes               |
+| S04-O1-at-010234 | yes           | yes               |
+| S04-O1-at-013841 | yes           | yes               |
+| S04-O1-at-013916 | yes           | yes               |
+| S04-O1-at-015086 | no            | no                |
+| S04-O1-at-015217 | yes           | yes               |
+| S04-O1-at-022795 | yes           | yes               |
+| S04-O2-at-001521 | no            | yes               |
+| S04-O2-at-002999 | yes           | yes               |
+| S04-O2-at-003677 | yes           | yes               |
+| S04-O2-at-004267 | yes           | yes               |
+| S04-O2-at-006275 | no            | yes               |
+| S04-O2-at-018741 | yes           | yes               |
+| S04-O2-at-019092 | no            | yes               |
+| S04-O2-at-023742 | yes           | no                |
+| S04-O2-at-023879 | no            | yes               |
+| S04-O2-at-027723 | no            | no                |
+| S04-R2-001       | yes           | yes               |
+| S04-R3-001       | yes           | yes               |
+| S04-R3-002       | yes           | yes               |
+| S04-R3-003       | no            | no                |
+| S04-R3-004       | no            | no                |
+| S04-R3-005       | yes           | yes               |
+| S04-R3-006       | yes           | yes               |
+| S04-R3-007       | yes           | yes               |
+| S04-R3-008       | yes           | no                |
+| S04-R3-009       | yes           | yes               |
+| S04-R4-001       | yes           | yes               |
+| S04-R4-002       | no            | yes               |
+| S04-R4-003       | yes           | yes               |
+| S05-O1-at-001327 | yes           | yes               |
+| S05-O1-at-002434 | yes           | yes               |
+| S05-O1-at-003482 | no            | yes               |
+| S05-O1-at-005788 | yes           | yes               |
+| S05-O1-at-006014 | yes           | yes               |
+| S05-O2-at-000915 | yes           | yes               |
+| S05-O2-at-005512 | yes           | yes               |
+| S05-O2-at-005825 | no            | no                |
+| S05-R1-001       | yes           | yes               |
+| S05-R3-001       | yes           | yes               |
+| S05-R3-002       | yes           | yes               |
+| S05-R4-001       | no            | no                |
+| S06-O1-at-001889 | yes           | yes               |
+| S06-O1-at-002202 | yes           | yes               |
+| S06-O1-at-004727 | yes           | yes               |
+| S06-O1-at-004982 | yes           | yes               |
+| S06-O1-at-007427 | yes           | no                |
+| S06-O2-at-004006 | yes           | yes               |
+| S06-R1-001       | yes           | yes               |
+| S06-R1-002       | yes           | yes               |
+| S06-R1-003       | no            | yes               |
+| S06-R1-004       | yes           | yes               |
+| S06-R2-001       | yes           | yes               |
+| S06-R2-002       | yes           | yes               |
+| S06-R2-003       | yes           | yes               |
+| S06-R2-004       | yes           | yes               |
+| S06-R2-005       | yes           | yes               |
+| S06-R2-006       | yes           | yes               |
+| S06-R2-007       | yes           | yes               |
+| S06-R2-008       | yes           | yes               |
+| S06-R2-009       | yes           | yes               |
+| S06-R2-010       | yes           | yes               |
+| S06-R4-001       | yes           | yes               |
+| S07-O1-at-001725 | yes           | yes               |
+| S07-O1-at-001809 | yes           | yes               |
+| S07-R3-001       | yes           | yes               |
+| S07-R3-002       | yes           | no                |
+| S07-R3-003       | yes           | yes               |
+| S07-R3-004       | yes           | yes               |
+| S07-R3-005       | yes           | yes               |
+| S08-O1-at-001784 | yes           | yes               |
+| S08-O2-at-001512 | yes           | yes               |
+| S08-R3-001       | yes           | yes               |
+| S09-O1-at-006726 | yes           | yes               |
+| S09-O1-at-010713 | yes           | yes               |
+| S09-O1-at-011641 | yes           | yes               |
+| S09-O2-at-024636 | yes           | yes               |
+| S09-R1-001       | yes           | yes               |
+| S09-R1-002       | yes           | yes               |
+| S09-R1-003       | yes           | no                |
+| S09-R1-004       | no            | no                |
+| S09-R2-001       | yes           | yes               |
+| S09-R2-002       | yes           | yes               |
+| S09-R3-001       | yes           | yes               |
+| S09-R3-002       | yes           | yes               |
+| S10-O1-at-003659 | no            | no                |
+| S10-O1-at-006809 | yes           | yes               |
+| S10-O1-at-007949 | yes           | yes               |
+| S10-O1-at-010471 | yes           | yes               |
+| S10-O1-at-011603 | no            | no                |
+| S10-O1-at-013172 | yes           | yes               |
+| S10-O1-at-014050 | yes           | yes               |
+| S10-O2-at-002069 | yes           | yes               |
+| S10-O2-at-004106 | no            | yes               |
+| S10-O2-at-005434 | yes           | yes               |
+| S10-O2-at-007685 | no            | yes               |
+| S10-O2-at-008421 | yes           | yes               |
+| S10-O2-at-009444 | no            | yes               |
+| S10-O2-at-009560 | yes           | yes               |
+| S10-O2-at-010111 | yes           | yes               |
+| S10-O2-at-012008 | yes           | yes               |
+| S10-O2-at-013229 | yes           | yes               |
+| S10-O2-at-013799 | no            | no                |
+| S10-R1-001       | yes           | yes               |
+| S10-R1-002       | yes           | yes               |
+| S10-R1-003       | yes           | yes               |
+| S10-R1-004       | yes           | yes               |
+| S10-R1-005       | yes           | yes               |
+| S10-R1-006       | yes           | yes               |
+| S10-R2-001       | yes           | yes               |
+| S10-R2-002       | yes           | yes               |
+| S10-R2-003       | yes           | yes               |
+| S10-R3-001       | yes           | yes               |
+| S10-R3-002       | yes           | no                |
+| S10-R3-003       | yes           | yes               |
+| S10-R3-004       | yes           | yes               |
+| S10-R3-005       | yes           | yes               |
+| S10-R3-006       | yes           | yes               |
+| S11-O1-at-003079 | yes           | yes               |
+| S11-O1-at-004712 | no            | yes               |
+| S11-O1-at-005084 | no            | yes               |
+| S11-O1-at-005719 | yes           | yes               |
+| S11-O1-at-012558 | yes           | yes               |
+| S11-O1-at-012838 | yes           | yes               |
+| S11-O2-at-001435 | no            | no                |
+| S11-O2-at-002947 | no            | no                |
+| S11-O2-at-004129 | yes           | yes               |
+| S11-O2-at-006710 | yes           | no                |
+| S11-O2-at-007282 | yes           | yes               |
+| S11-O2-at-009762 | no            | yes               |
+| S11-R1-001       | no            | yes               |
+| S11-R1-002       | no            | yes               |
+| S11-R1-003       | no            | no                |
+| S11-R1-004       | yes           | yes               |
+| S11-R1-005       | yes           | yes               |
+| S11-R1-006       | yes           | yes               |
+| S11-R3-001       | yes           | yes               |
+| S11-R3-002       | no            | no                |
+| S11-R3-003       | yes           | no                |
+| S11-R3-004       | no            | yes               |
+| S11-R3-005       | yes           | yes               |
+| S11-R3-006       | yes           | yes               |
+| S11-R3-007       | yes           | yes               |
+| S11-R3-008       | yes           | yes               |
+| S11-R4-001       | yes           | yes               |
+| S12-O1-at-006887 | yes           | yes               |
+| S12-O1-at-007643 | yes           | yes               |
+| S12-O1-at-009885 | yes           | no                |
+| S12-O1-at-018840 | yes           | yes               |
+| S12-O1-at-019154 | yes           | yes               |
+| S12-O2-at-001248 | yes           | yes               |
+| S12-O2-at-001848 | yes           | yes               |
+| S12-O2-at-002838 | yes           | yes               |
+| S12-O2-at-006738 | no            | no                |
+| S12-O2-at-006974 | yes           | yes               |
+| S12-R1-001       | yes           | yes               |
+| S12-R1-002       | yes           | yes               |
+| S12-R2-001       | yes           | yes               |
+| S12-R3-001       | yes           | yes               |
+| S12-R3-002       | yes           | yes               |
+| S12-R3-003       | yes           | yes               |
+| S12-R4-001       | yes           | yes               |
+| S12-R4-002       | yes           | yes               |
+
+</kbr-chart>
+
 That's flaw #2.
 
 The real test is on the relations the readers _didn't_ already know. Without the docs, each relation's question was asked 8 times, once for each version and stage, and I counted the relation as known if the model got it right at least 5 times. That left 37 of the 229 relations unknown for GLM and 30 for Claude. On those:
@@ -101,13 +397,25 @@ The real test is on the relations the readers _didn't_ already know. Without the
 
 ## Result 3: chunking breaks things
 
-Call an answer a _loss_ if it scored 0 or 1: the reader didn't get the relation from the text. About four in five losses happened at the chunk stage, and almost always for the same reason: the chunk boundary cut the passage in half. I sorted a sample of 40 "the text does not say" answers by cause, with AI help and my review. In 39 of them, the chunk simply didn't contain the text needed to answer.
+Call an answer a _loss_ if it scored 0 or 1: the reader didn't get the relation from the text. About four in five losses happened at the chunk stage (see the Chunk rows of the score chart above), and almost always for the same reason: the chunk boundary cut the passage in half. I sorted a sample of 40 "the text does not say" answers by cause, with AI help and my review. In 39 of them, the chunk simply didn't contain the text needed to answer.
+
+<kbr-diagram type="chunk-boundary" cut-label="chunk ends at 1,500 characters" caption="Before: one passage of four steps. After fixed-size chunking: the boundary falls between steps two and three, so the second chunk starts with “Then” and refers to “the new variable” and “the key” without the text they point back to.">
+
+First, create an API key in your dashboard. Copy it now: the dashboard shows it only once.
+
+Next, add the key to your project's `.env` file as `PUBLIC_API_KEY`.
+
+---
+
+Then restart the dev server so it picks up the new variable.
+
+Finally, load any page that calls the API to check that the key works.
+
+</kbr-diagram>
 
 The failure I set out to find, a wrong relation with nothing to signal it, was rare. At the chunk stage, a lost relation became "the text does not say" seven to nine times as often as it became a wrong answer (42 to 6 for one reader, 43 to 5 for the other). Some of those wrong answers trace back to one badly worded question of mine. Without it, the wrong answers drop to 4 and 3.
 
 There was one place where markup made things worse, in two cases I found. In the accessibility tree, a tab group exposes only the tab that's open. The other tabs are hidden until someone clicks them, so their text isn't there. A reader working from that tree can't recover alternatives it can't see. The prose version, which writes every option out, doesn't have that problem.
-
-<!-- TODO: consider a small figure: share of answers by score at each stage, explicit vs. prose. -->
 
 ## So... what?
 
