@@ -13,6 +13,20 @@ import "./components/theme-switcher/theme-switcher";
 import "./components/admonition/admonition";
 import { configureThemeSwitcher } from "./theme-config";
 
+// Heavy, post-specific components load only on pages that use them, so Vite
+// splits them (and GSAP) into their own chunks.
+// If a chunk fails to load, the authored table or end state stays readable.
+if (document.querySelector("kbr-chart")) {
+  import("./components/chart/chart").catch((error: unknown) => {
+    console.error("kbr-chart failed to load", error);
+  });
+}
+if (document.querySelector("kbr-diagram")) {
+  import("./components/diagram/diagram").catch((error: unknown) => {
+    console.error("kbr-diagram failed to load", error);
+  });
+}
+
 // Configure theme switcher with available themes
 configureThemeSwitcher();
 

@@ -135,6 +135,72 @@
     0 4px 6px -4px var(--color-shadow);
 
   /* ==========================================================================
+     CHART TOKENS - Data visualization marks
+
+     Fills and strokes for <kbr-chart> and <kbr-diagram> SVG. They pass into
+     shadow DOM like every other token. Chart text never uses these: labels,
+     values, and legends use --color-text and --color-text-secondary, and a
+     colored swatch beside the text carries the identity.
+
+     Every theme sets all of them in both color schemes, choosing each value
+     for its own background rather than inverting the light one. All the
+     values were checked with a script, not by eye: protanopia, deuteranopia
+     and tritanopia (Machado 2009, severity 1.0), with distance as OKLab
+     Delta E x100 and contrast as WCAG ratio against --color-background.
+     Re-run that check when changing any value here or in a theme.
+
+     Never tween these with GSAP. Animating fill or stroke writes the resolved
+     color inline, and it stays frozen when the reader switches theme or
+     scheme. Change state with a class instead.
+     ========================================================================== */
+
+  /* Score ramp - one hue, ordered, for scores 1, 2 and 3 of the 0-3 rubric.
+     The stacked bar draws them as adjacent fills with 2px gaps, so each step
+     has to be distinct from its neighbour, not just from the background.
+
+     -1 sits nearest the background and -3 farthest from it, so score 3, the
+     best, always reads strongest. On a light background that runs light to
+     dark. Dark schemes reverse it (-1 darkest, -3 lightest), because a dark
+     step 3 would sink into a dark page. The rule in both: -1 clears 2:1
+     against the background (it is never the only way to read a value - the
+     table has it), -2 and -3 clear 3:1, and neighbours differ by at least
+     0.06 OKLCH lightness. */
+  --chart-ramp-1: #6ea8f7; /* 2.44 on --color-background */
+  --chart-ramp-2: #2563eb; /* 5.17 */
+  --chart-ramp-3: #1e3a8a; /* 10.36 */
+
+  /* Score 0, a wrong answer. A hue outside the ramp, so a 1-4px sliver still
+     reads as different. It sits beside --chart-ramp-1 in the bar, so it is
+     held at Delta E >= 8 from every ramp step under all three simulations,
+     and at 3:1 against the background. Also draws the chunk-boundary line in
+     the explanatory diagram. */
+  --chart-accent: #ea580c; /* 3.56 */
+
+  /* Readers - one color per model (series-1 GLM, series-2 Claude) in the dot
+     plot and unit grid. Held at Delta E >= 8 from each other under every
+     simulation and 15 in normal vision, 3:1 against the background, and
+     inside the validator's lightness band and chroma floor. They don't share
+     a chart with the ramp, so distance from it is a preference: each theme
+     picks hues away from its ramp, but under simulation a series color can
+     come as close as Delta E 3.6 to the middle ramp step. */
+  --chart-series-1: #0f8a72; /* 4.29 */
+  --chart-series-2: #c026d3; /* 4.71 */
+
+  /* Reference lines. The grid is a hairline one shade off the background,
+     meant to recede. The zero rule is the dot plot's reference line, so it
+     clears 3:1 and stands well above the grid. */
+  --chart-grid: #e2e8f0; /* 1.23 */
+  --chart-zero-rule: #64748b; /* 4.76 */
+
+  /* Unit grid cells. Known cells are filled with a quiet neutral, and
+     unknown cells are an outline in the theme's foreground ink, so the small
+     testable set is the part that stands out. Fill versus outline already
+     separates them; the colors also differ by Delta E >= 19 under every
+     simulation, and both clear 3:1. */
+  --chart-known: #7d8ca3; /* 3.41 */
+  --chart-unknown: #1e40af; /* 8.72 */
+
+  /* ==========================================================================
      TYPOGRAPHY SYSTEM
      ========================================================================== */
 
@@ -387,6 +453,19 @@
   --color-warning-strong: #f7ad32; /* 4.75 */
   --color-error-strong: #fa9797; /* 4.75 */
   --color-info-strong: #78b3fb; /* 4.75 */
+
+  /* Chart tokens - the ramp reverses here: -1 darkest, -3 lightest, so
+     score 3 stays the strongest mark. Ratios against --color-background. */
+  --chart-ramp-1: #1d4ed8; /* 2.66 */
+  --chart-ramp-2: #3b82f6; /* 4.85 */
+  --chart-ramp-3: #93c5fd; /* 9.90 */
+  --chart-accent: #fb923c; /* 7.89 */
+  --chart-series-1: #14a38b; /* 5.65 */
+  --chart-series-2: #d946ef; /* 5.16 */
+  --chart-grid: #1e293b; /* 1.22 */
+  --chart-zero-rule: #94a3b8; /* 6.96 */
+  --chart-known: #64748b; /* 3.75 */
+  --chart-unknown: #bfdbfe; /* 12.56 */
 
   /* Shadow Colors - More subtle in dark mode */
   --color-shadow-light: rgba(0, 0, 0, 0.3);

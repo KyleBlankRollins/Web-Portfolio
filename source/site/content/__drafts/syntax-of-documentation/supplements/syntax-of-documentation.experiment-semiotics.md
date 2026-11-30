@@ -4,13 +4,13 @@ description = "Pre-registered design measuring whether explicitly marked pragmat
 keywords = "experiment design, pre-registration, technical writing, documentation, semiotics, communicability, transduction, retrieval, AI agents"
 date = ""
 tags = ["technical writing", "documentation", "AI", "research", "experiment"]
-status: "design"
-design_version: "0.7"
-registered: "2026-08-02"
-registration_commit: "75667a9a494b076e79e9f5aba5bd0dc932d890a1"
-instrument_locked: ""
-instrument_lock_commit: ""
-repository: "docs-transduction-study — separate repository, not this one"
+status = "design"
+design_version = "0.7"
+registered = "2026-08-02"
+registration_commit = "75667a9a494b076e79e9f5aba5bd0dc932d890a1"
+instrument_locked = ""
+instrument_lock_commit = ""
+repository = "docs-transduction-study — separate repository, not this one"
 +++
 
 ## Status

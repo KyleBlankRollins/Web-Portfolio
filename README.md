@@ -132,6 +132,18 @@ npm run dev
 
 Visit `http://localhost:3000` to see the site in action.
 
+### Preview a Draft
+
+```bash
+# Dev server that also renders every draft as a blog post at /drafts/<name>.html
+npm run preview:draft
+
+# Same, and open one draft in the browser (file name without .md, or folder name)
+npm run preview:draft -- communicability-under-transduction
+```
+
+Drafts reload on save and stay out of the blog index. `npm run build` never renders them.
+
 ### Build for Production
 
 ```bash

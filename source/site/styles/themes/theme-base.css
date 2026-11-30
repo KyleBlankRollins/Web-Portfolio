@@ -87,6 +87,20 @@
   --color-shadow-strong: rgba(0, 0, 0, 0.15);
   --color-shadow-dark: rgba(0, 0, 0, 0.25);
 
+  /* Chart Tokens - see the contract in properties.css. A blue score ramp to
+     match the theme, an orange score-0 accent opposite it, and teal and
+     magenta readers kept off the blue. Ratios against #ffffff. */
+  --chart-ramp-1: #6ea8f7; /* 2.44 */
+  --chart-ramp-2: #2563eb; /* 5.17 */
+  --chart-ramp-3: #1e3a8a; /* 10.36 */
+  --chart-accent: #ea580c; /* 3.56 */
+  --chart-series-1: #0f8a72; /* 4.29 */
+  --chart-series-2: #c026d3; /* 4.71 */
+  --chart-grid: #e2e8f0; /* 1.23 */
+  --chart-zero-rule: #64748b; /* 4.76 */
+  --chart-known: #7d8ca3; /* 3.41 */
+  --chart-unknown: #1e40af; /* 8.72 */
+
   /* Gradient Properties - Light gradients for light mode */
   --gradient-primary: linear-gradient(
     135deg,
@@ -188,6 +202,19 @@
   --color-shadow: rgba(0, 0, 0, 0.4);
   --color-shadow-strong: rgba(0, 0, 0, 0.6);
   --color-shadow-dark: rgba(0, 0, 0, 0.8);
+
+  /* Chart Tokens - the ramp reverses (-1 darkest, -3 lightest) so score 3
+     stays the strongest mark on the dark page. Ratios against #0f172a. */
+  --chart-ramp-1: #1d4ed8; /* 2.66 */
+  --chart-ramp-2: #3b82f6; /* 4.85 */
+  --chart-ramp-3: #93c5fd; /* 9.90 */
+  --chart-accent: #fb923c; /* 7.89 */
+  --chart-series-1: #14a38b; /* 5.65 */
+  --chart-series-2: #d946ef; /* 5.16 */
+  --chart-grid: #1e293b; /* 1.22 */
+  --chart-zero-rule: #94a3b8; /* 6.96 */
+  --chart-known: #64748b; /* 3.75 */
+  --chart-unknown: #bfdbfe; /* 12.56 */
 
   /* Typography - Increased font weight for better readability in dark mode */
   --font-weight-normal: 450;

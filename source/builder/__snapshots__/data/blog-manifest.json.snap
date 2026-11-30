@@ -1,6 +1,21 @@
 {
   "posts": [
     {
+      "title": "Communicability Under Transduction",
+      "description": "I tested whether documentation formatting, like numbered steps and tabs, helps meaning survive the pipelines that feed AI tools. The answer was mostly no in my flawed experiment.",
+      "date": "2026-11-29",
+      "formattedDate": "November 29, 2026",
+      "tags": [
+        "experiment",
+        "technical writing",
+        "documentation",
+        "AI"
+      ],
+      "url": "/communicability-under-transduction.html",
+      "filename": "communicability-under-transduction",
+      "keywords": "experiment, pre-registration, technical writing, documentation, semiotics, AI"
+    },
+    {
       "title": "The Docs Tool I Wanted",
       "description": "I wanted a docs-as-code setup that gave docs the support programming languages get in an IDE, so I built Ascribe.",
       "date": "2026-11-03",
@@ -135,7 +150,7 @@
       "keywords": "technical writing, documentation, research, process, AI, LLM"
     }
   ],
-  "totalPosts": 8,
+  "totalPosts": 9,
   "availableTags": [
     "technical writing",
     "AI",
@@ -145,6 +160,7 @@
     "boundaries",
     "career",
     "coding agents",
+    "experiment",
     "goal setting",
     "habits",
     "leadership",
@@ -159,15 +175,15 @@
   "tagsWithCounts": [
     {
       "tag": "technical writing",
-      "count": 3
+      "count": 4
     },
     {
       "tag": "AI",
-      "count": 2
+      "count": 3
     },
     {
       "tag": "documentation",
-      "count": 2
+      "count": 3
     },
     {
       "tag": "intentionality",
@@ -187,6 +203,10 @@
     },
     {
       "tag": "coding agents",
+      "count": 1
+    },
+    {
+      "tag": "experiment",
       "count": 1
     },
     {

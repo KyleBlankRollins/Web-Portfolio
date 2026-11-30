@@ -101,6 +101,26 @@
   --color-shadow-strong: rgba(38, 50, 56, 0.15);
   --color-shadow-dark: rgba(38, 50, 56, 0.25);
 
+  /* Chart Tokens - see the contract in properties.css.
+
+     The theme's existing colors don't make a ramp on their own: #81c784,
+     the obvious light green, measures 1.84:1 on #f4f5f2, under the ramp's
+     2:1 floor, and the soft purple accent (#cab3bf) is too pale and gray
+     to mark a 1-4px score-0 sliver. So the ramp keeps #1b5e20 and adds two
+     greens on its hue, the score-0 accent is a deeper berry on the accent's
+     hue, and the readers are a slate blue (from the text slates) and an
+     amber (from --color-warning). Ratios against #f4f5f2. */
+  --chart-ramp-1: #72b876; /* 2.17 */
+  --chart-ramp-2: #3f8f43; /* 3.68 */
+  --chart-ramp-3: #1b5e20; /* 7.19 */
+  --chart-accent: #a3416f; /* 5.42 */
+  --chart-series-1: #2a6ca3; /* 5.09 */
+  --chart-series-2: #b0730f; /* 3.62 */
+  --chart-grid: #e2e5df; /* 1.16 */
+  --chart-zero-rule: #78909c; /* 3.06 */
+  --chart-known: #7c8a81; /* 3.30 */
+  --chart-unknown: #1b5e20; /* 7.19 */
+
   /* Gradient Properties - Light nature gradients */
   --gradient-primary: linear-gradient(
     135deg,
@@ -221,6 +241,26 @@
   --color-shadow: rgba(0, 0, 0, 0.4);
   --color-shadow-strong: rgba(0, 0, 0, 0.6);
   --color-shadow-dark: rgba(0, 0, 0, 0.8);
+
+  /* Chart Tokens - dark scheme. These must be set here, not left to the
+     dark defaults in properties.css, for the same specificity reason as the
+     semantic colors above: the light block's values would win.
+
+     The ramp reverses (-1 darkest, -3 lightest) so score 3 stays the
+     strongest mark, ending on this scheme's --color-on-surface. The accent
+     is a pale version of the theme's mauve, and the readers are the light
+     scheme's slate blue and amber lifted for the dark ground. Ratios
+     against #1c2420. */
+  --chart-ramp-1: #2e6b31; /* 2.47 */
+  --chart-ramp-2: #4caf50; /* 5.71 */
+  --chart-ramp-3: #a5d6a7; /* 9.66 */
+  --chart-accent: #e58fb5; /* 6.75 */
+  --chart-series-1: #5b9bd0; /* 5.33 */
+  --chart-series-2: #c4860f; /* 5.11 */
+  --chart-grid: #2a332e; /* 1.22 */
+  --chart-zero-rule: #839097; /* 4.84 */
+  --chart-known: #5f7a86; /* 3.49 */
+  --chart-unknown: #c8e6c9; /* 11.81 */
 
   /* Gradient Properties - Dark forest gradients */
   --gradient-primary: linear-gradient(

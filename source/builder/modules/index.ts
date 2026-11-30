@@ -30,10 +30,14 @@ export {
 export {
   MarkdownRenderer,
   type MarkdownRendererOptions,
+  type MarkdownRenderContext,
 } from "./markdown-renderer.js";
 
 // Content preprocessing
-export { ContentPreprocessor } from "./content-preprocessor.js";
+export {
+  ContentPreprocessor,
+  BlockComponentError,
+} from "./content-preprocessor.js";
 
 // Content discovery
 export {

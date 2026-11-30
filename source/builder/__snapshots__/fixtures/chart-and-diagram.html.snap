@@ -1,0 +1,109 @@
+<p><kbr-admonition type="note">This fixture covers the <strong>block components</strong>.</kbr-admonition></p>
+<figure class="post-figure" id="figure-1">
+<figcaption><span class="post-figure-number">Figure 1</span><span class="post-figure-title">Answers by score &amp; stage</span></figcaption>
+<kbr-chart type="stacked-bar" title="Answers by score & stage" description="Share of answers at each stage, score > 2 first" annotate="Chunk" annotate-label="wrong">
+<table>
+<caption>Answers by score &amp; stage</caption>
+<thead>
+<tr>
+<th>Reader</th>
+<th>Stage</th>
+<th>Version</th>
+<th>3 quoted</th>
+<th>2</th>
+<th>1</th>
+<th>0 wrong</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>GLM</td>
+<td>Markup</td>
+<td>Explicit</td>
+<td>96</td>
+<td>132</td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr>
+<td>GLM</td>
+<td>Markup</td>
+<td>Prose</td>
+<td>101</td>
+<td>127</td>
+<td>1</td>
+<td>0</td>
+</tr>
+<tr>
+<td>GLM</td>
+<td>Chunk</td>
+<td>Explicit</td>
+<td>80</td>
+<td>140</td>
+<td>4</td>
+<td>6</td>
+</tr>
+<tr>
+<td>GLM</td>
+<td>Chunk</td>
+<td>Prose</td>
+<td>85</td>
+<td>136</td>
+<td>5</td>
+<td>3</td>
+</tr>
+</tbody></table>
+</kbr-chart>
+</figure>
+<p>A paragraph between the components.</p>
+<figure class="post-figure" id="figure-2">
+<figcaption><span class="post-figure-number">Figure 2</span><span class="post-figure-title">Gap per stage, without blank lines</span></figcaption>
+<kbr-chart type="dot-plot" title="Gap per stage, without blank lines" description="Prose scored higher." x-label="Markup minus prose">
+<table>
+<caption>Gap per stage, without blank lines</caption>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Reader</th>
+<th>Gap</th>
+<th>95% low</th>
+<th>95% high</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Markup</td>
+<td>GLM</td>
+<td>−0.149</td>
+<td>−0.190</td>
+<td>−0.104</td>
+</tr>
+<tr>
+<td>Markup</td>
+<td>Claude</td>
+<td>-0.053</td>
+<td>-0.144</td>
+<td>0.022</td>
+</tr>
+</tbody></table>
+</kbr-chart>
+</figure>
+<figure class="post-figure" id="figure-3">
+<figcaption><span class="post-figure-number">Figure 3</span></figcaption>
+<kbr-diagram type="chunk-boundary" cut-label="chunk ends here" caption="Where the chunk boundary falls">
+<p>The start of the passage, with a <a href="sources.html">link to the sources</a>.</p>
+<pre class="language-javascript"><code class="language-javascript"><span class="token keyword">const</span> before <span class="token operator">=</span> <span class="token string">"chunk one"</span><span class="token punctuation">;</span>
+
+<span class="token keyword">const</span> after <span class="token operator">=</span> <span class="token string">"chunk two"</span><span class="token punctuation">;</span></code></pre><hr>
+<p><kbr-admonition type="tip">The second chunk starts here.</kbr-admonition></p>
+</kbr-diagram>
+</figure>
+<p>To document the component, show its markup in a fence:</p>
+<pre class="language-html"><code class="language-html"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>kbr-chart</span> <span class="token attr-name">type</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>stacked-bar<span class="token punctuation">"</span></span> <span class="token attr-name">title</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>Example<span class="token punctuation">"</span></span><span class="token punctuation">></span></span>
+
+| Stage | 3 |
+| --- | --- |
+| A1 | 1 |
+
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>kbr-chart</span><span class="token punctuation">></span></span></code></pre><p>A tilde fence works the same:</p>
+<pre class="language-html"><code class="language-html"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>kbr-diagram</span> <span class="token attr-name">type</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>chunk-boundary<span class="token punctuation">"</span></span><span class="token punctuation">></span></span>
+~~~
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>kbr-diagram</span><span class="token punctuation">></span></span></code></pre>

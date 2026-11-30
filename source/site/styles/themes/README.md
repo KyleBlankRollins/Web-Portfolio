@@ -179,6 +179,15 @@ Comprehensive text color system with proper contrast ratios:
 - **Inverse Text**: Text on dark backgrounds
 - **Disabled Text**: Inactive or disabled content
 
+#### Chart Colors
+
+`--chart-*` tokens color the marks in `<kbr-chart>` and `<kbr-diagram>` SVG: a 3-step score ramp (`--chart-ramp-1` to `-3`), a score-0 accent (`--chart-accent`), two reader colors (`--chart-series-1`, `-2`), the grid and zero rule, and the unit grid's known fill and unknown outline. `properties.css` documents what each one is for and what it must pass.
+
+- Every theme sets all of them in both its light and dark blocks. A theme's light block beats the dark defaults in `properties.css` on load order, so leaving out the dark values doesn't fall back to them.
+- The ramp runs from nearest to farthest from the background, so score 3 is always the strongest mark. That means light to dark in a light scheme and dark to light in a dark scheme.
+- Chart text uses the text tokens, never a chart color.
+- Check the values with a script, not by eye: protanopia, deuteranopia and tritanopia for ramp neighbours, accent against the ramp, and the two readers against each other, plus contrast against `--color-background`. The thresholds are in `properties.css`. The `dataviz` skill's `validate_palette.js` (with `--ordinal` for the ramp) covers most of it.
+
 ### Accessibility Standards
 
 All themes meet WCAG AA accessibility standards:
