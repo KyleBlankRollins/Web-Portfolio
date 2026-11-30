@@ -1,0 +1,3 @@
+# Builder test fixtures are input Markdown with deliberate edge cases (such as
+# a chart table with no blank lines around it); formatting would change them.
+source/builder/test-support/fixtures/
