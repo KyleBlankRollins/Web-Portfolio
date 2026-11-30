@@ -5,6 +5,7 @@ import { BuildLogger } from "./helpers.js";
 import {
   MarkdownRenderer,
   ContentPreprocessor,
+  BlockComponentError,
   CitationProcessor,
   FrontmatterParser,
   BlogManifestBuilder,
@@ -12,6 +13,7 @@ import {
   type BlogPostManifestEntry,
   type SupplementManifestEntry,
   type LocalDocumentLinkIndex,
+  type MarkdownRenderContext,
   type MediaAsset,
 } from "./modules/index.js";
 import type { TemplateVariables } from "./template-processor.js";
@@ -87,16 +89,21 @@ export class MarkdownProcessor {
       metadata.citationItems = citationItems;
     }
 
-    // Preprocess admonitions to handle markdown within HTML tags
-    const preprocessedContent = this.preprocessor.preprocessAdmonitions(
-      citationProcessedContent
-    );
-
-    // Convert Markdown to HTML
-    const htmlContent = this.renderer.render(preprocessedContent, {
+    // Render the Markdown inside custom elements (charts, diagrams, admonitions)
+    const renderContext = {
       currentSourcePath: contentDocument.sourcePath,
       documentLinkIndex: this.localDocumentLinkIndex,
-    });
+    };
+    const components = this.preprocessComponents(
+      citationProcessedContent,
+      markdownContent,
+      renderContext
+    );
+
+    // Convert Markdown to HTML, then put the block components back
+    const htmlContent = components.restore(
+      this.renderer.render(components.markdown, renderContext)
+    );
 
     // Layouts own blog titles; Markdown contributes only the post body.
     let processedContent = htmlContent;
@@ -182,6 +189,34 @@ export class MarkdownProcessor {
       }
 
       this.addToBlogManifest(contentDocument, contentDocument.metadata);
+    }
+  }
+
+  /**
+   * Render charts, diagrams and admonitions. A chart or diagram that fails its
+   * contract fails the build with the file and line of its opening tag.
+   */
+  private preprocessComponents(
+    content: string,
+    sourceContent: string,
+    renderContext: MarkdownRenderContext
+  ) {
+    try {
+      return this.preprocessor.preprocessComponents(content, (markdown) =>
+        this.renderer.render(markdown, renderContext)
+      );
+    } catch (error) {
+      if (!(error instanceof BlockComponentError)) throw error;
+
+      const index = sourceContent.indexOf(error.openingTag);
+      const line =
+        index === -1
+          ? ""
+          : `:${sourceContent.slice(0, index).split("\n").length}`;
+      throw new Error(
+        `${renderContext.currentSourcePath}${line}: ${error.message}`,
+        { cause: error }
+      );
     }
   }
 

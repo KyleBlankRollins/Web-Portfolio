@@ -102,7 +102,8 @@ Marked.js configuration with custom renderers:
 Content transformation before rendering:
 
 - `stripComments()` - Remove JS/CSS comments (preserves code block comments)
-- `preprocessAdmonitions()` - Process markdown inside `<kbr-admonition>` tags
+- `preprocessAdmonitions()` - Process markdown inside `<kbr-admonition>` tags (inline parse)
+- `preprocessComponents()` - Block-parse markdown inside `<kbr-chart>` and `<kbr-diagram>` (a table becomes a `<table>`, captioned from the chart's `title`), then render the remaining admonitions. Each component is checked against its type's contract with the components' own parsers (`block-component-validator.ts`), so a bad table or diagram fails the build with the file and line. Components are held as placeholders until `restore()` runs after the final render. Fenced code blocks (``` or ~~~, CommonMark closing rules) are left alone, and an unclosed or nested chart or diagram fails the build
 
 #### blog-manifest.ts
 

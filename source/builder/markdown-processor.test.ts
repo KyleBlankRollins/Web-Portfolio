@@ -1,5 +1,6 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { tmpdir } from "node:os";
 import { afterEach, describe, expect, it } from "vitest";
 import { MarkdownProcessor } from "./markdown-processor.js";
@@ -55,4 +56,58 @@ describe("MarkdownProcessor title ownership", () => {
       post.sourcePath
     );
   });
+});
+
+describe("MarkdownProcessor block components", () => {
+  it("renders a post with a chart and a diagram", async () => {
+    const sourcePath = join(
+      dirname(fileURLToPath(import.meta.url)),
+      "test-support/fixtures/chart-and-diagram.md"
+    );
+    const processor = new MarkdownProcessor();
+    processor.processContentDocument({
+      sourcePath,
+      outputPath: "chart-and-diagram.html",
+      publicUrl: "/chart-and-diagram.html",
+      kind: "standalone-post",
+      metadata: { isBlogPost: true },
+    });
+
+    await expect(
+      processor.getGeneratedFiles().get("chart-and-diagram.html")?.content
+    ).toMatchFileSnapshot(
+      "./__snapshots__/fixtures/chart-and-diagram.html.snap"
+    );
+  });
+
+  const frontmatter =
+    '+++\ntitle = "Invalid"\ndescription = "Description"\ndate = "2025-01-01"\ntags = []\n+++\n\nIntro.\n\n';
+
+  it.each([
+    [
+      "a stacked-bar table without a panel column",
+      '<kbr-chart type="stacked-bar" title="Answers by score">\n\n| Stage | Version | 3 | 2 | 1 | 0 |\n| --- | --- | --- | --- | --- | --- |\n| A1 | Markup | 96 | 132 | 0 | 1 |\n\n</kbr-chart>',
+      '<kbr-chart type="stacked-bar" title="Answers by score">: The stacked-bar table doesn\'t match its contract',
+    ],
+    [
+      "a 3-column dot-plot table",
+      '<kbr-chart type="dot-plot" title="Scores">\n| Stage | Version | Score |\n| --- | --- | --- |\n| C1 | Markup | 2.4 |\n</kbr-chart>',
+      '<kbr-chart type="dot-plot" title="Scores">: The dot-plot table doesn\'t match its contract: ',
+    ],
+    [
+      "a diagram without a type",
+      '<kbr-diagram name="chunk-boundary" caption="Where it splits">\n\nBefore.\n\n---\n\nAfter.\n\n</kbr-diagram>',
+      '<kbr-diagram caption="Where it splits">: The diagram content doesn\'t match its contract: unknown type ""',
+    ],
+  ])(
+    "fails the build on %s, naming the file and line",
+    (_, component, message) => {
+      const post = createPost(`${frontmatter}${component}\n`);
+      // The opening tag is on line 10: 6 lines of frontmatter, a blank line,
+      // the intro and another blank line.
+      expect(() =>
+        new MarkdownProcessor().processContentDocument(post)
+      ).toThrow(`${post.sourcePath}:10: ${message}`);
+    }
+  );
 });

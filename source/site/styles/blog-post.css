@@ -62,9 +62,12 @@
 }
 
 /* One step below the global h1: the caps face at 3rem wrapped a five-word
-   title to four lines in this column. */
+   title to four lines in this column. On a phone it scales with the viewport
+   so a single long word ("Communicability") still fits the column; the
+   overflow-wrap is a last resort for anything longer. */
 .blog-post-content h1 {
-  font-size: 2.5rem;
+  font-size: min(2.5rem, 9vw);
+  overflow-wrap: break-word;
   line-height: 1.15;
   margin-bottom: var(--space-md);
   text-wrap: balance;
@@ -620,4 +623,192 @@ sup:target .citation-ref {
   .citation {
     grid-template-columns: 2rem minmax(0, 1fr);
   }
+}
+
+/* A chart before its module loads, or with JavaScript off: the authored
+   data table is all there is. Give it readable cells, and cap its height so a
+   long table (the unit grid has 229 rows) scrolls in place instead of
+   running down the page. Once upgraded, the component slots the table into
+   a <details> and the :not(:defined) rules no longer match. The title is
+   the table's <caption>, which the builder adds. */
+.blog-post-content kbr-chart:not(:defined) {
+  display: block;
+  max-height: 28rem;
+  margin: var(--space-lg) 0;
+  overflow: auto;
+  /* Scroll cue: a soft shadow at the right edge while the table runs on
+     past it. The cover gradient scrolls with the content (local) and hides
+     the shadow at the end. Mirrors .table-scroll in chart.style.ts. */
+  background:
+    linear-gradient(to left, var(--color-background) 30%, transparent) right /
+      2rem 100% no-repeat local,
+    radial-gradient(
+        farthest-side at 100% 50%,
+        var(--color-shadow-strong),
+        transparent
+      )
+      right / 0.75rem 100% no-repeat scroll;
+  hyphens: manual;
+  -webkit-hyphens: manual;
+}
+
+/* The data table, before upgrade and after, when it sits in the chart's
+   "Show the data" disclosure (it stays in the light DOM there, so these
+   rules still reach its cells). The first column, the row's name, sticks
+   to the left edge when a wide table scrolls sideways at phone width; the
+   other label columns wrap. */
+.blog-post-content kbr-chart table {
+  border-collapse: collapse;
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 0;
+}
+
+.blog-post-content kbr-chart caption {
+  margin-bottom: var(--space-sm);
+  font-weight: var(--font-weight-medium);
+  text-align: left;
+}
+
+/* Once the chart draws, its own title sits right above; the caption stays
+   for screen readers, who reach the table on its own. */
+.blog-post-content kbr-chart[data-drawn] caption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.blog-post-content kbr-chart :is(th, td) {
+  padding: 0.25rem 0.75rem 0.25rem 0;
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.blog-post-content kbr-chart :is(th, td):first-child {
+  position: sticky;
+  left: 0;
+  white-space: nowrap;
+  background: var(--color-background);
+}
+
+.blog-post-content kbr-chart:not(:defined) thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--color-background);
+}
+
+.blog-post-content kbr-chart:not(:defined) thead th:first-child {
+  z-index: 2;
+}
+
+/* The note (what the intervals are, what "known" means) lives in an
+   attribute that only the upgraded element renders. Show it here, stuck to
+   the bottom of the scroll box so it stays in view while a long table
+   scrolls under it, and to the left edge when a wide one scrolls sideways. */
+.blog-post-content kbr-chart:not(:defined)[note]::after {
+  content: attr(note);
+  display: block;
+  position: sticky;
+  bottom: 0;
+  left: 0;
+  padding-top: var(--space-sm);
+  background: var(--color-background);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  line-height: 1.4;
+}
+
+/* With scripts on, the chart is about to draw: make the box the height the
+   chart will take, so the page doesn't move when it does. The table
+   scrolls inside it meanwhile, and stays readable if the module never
+   loads. Each chart gives its two heights as custom properties in a style
+   attribute (see components/chart/README.md): one for a column of 520px or
+   more, where panels sit side by side, and one below that. The column is
+   the viewport less 2 x --space-lg (18px), so 520px of column is a 556px
+   viewport. A chart without them keeps the 28rem cap. */
+@media (scripting: enabled) {
+  .blog-post-content kbr-chart:not(:defined) {
+    height: var(--chart-reserve-wide, auto);
+    max-height: var(--chart-reserve-wide, 28rem);
+  }
+
+  @media (max-width: 555.98px) {
+    .blog-post-content kbr-chart:not(:defined) {
+      height: var(--chart-reserve-narrow, auto);
+      max-height: var(--chart-reserve-narrow, 28rem);
+    }
+  }
+}
+
+/* An animated diagram before its module loads, or with JavaScript off. Its
+   content is already the end state; the caption lives in an attribute that
+   only the upgraded element renders, so show it here.
+
+   Every length below mirrors components/diagram/diagram.style.ts, so the
+   figure is the same height before and after it upgrades: the content
+   spacing, the caption, and (when scripts run) the 2rem Play button row
+   between them. Change one, change the other. */
+.blog-post-content kbr-diagram:not(:defined) {
+  display: block;
+  margin: var(--space-xl) 0;
+}
+
+/* [type] keeps this above the per-type margin rules below in specificity. */
+.blog-post-content kbr-diagram[type]:not(:defined) > :last-child {
+  margin-bottom: 0;
+}
+
+.blog-post-content kbr-diagram:not(:defined)[caption]::after {
+  content: attr(caption);
+  display: block;
+  margin-top: var(--space-md);
+  font-size: 0.85em;
+  line-height: 1.45;
+  color: var(--color-text-secondary);
+}
+
+/* Scripts will run, so the Play button will appear between the content and
+   the caption: hold its row and both gaps. Readers without JavaScript never
+   get the button, so their figure doesn't. Browsers without the scripting
+   media feature (before Chrome 120, Safari 17, Firefox 113) skip this and
+   take the button row as a shift on upgrade. */
+@media (scripting: enabled) {
+  .blog-post-content kbr-diagram:not(:defined)[caption]::after {
+    margin-top: calc(var(--space-md) * 2 + 2rem);
+  }
+
+  .blog-post-content kbr-diagram:not(:defined):not([caption]) {
+    padding-bottom: calc(var(--space-md) + 2rem);
+  }
+}
+
+/* tabs-flatten: each label sits just above its command, and the pairs are
+   spaced apart, as the upgraded flat layout has them. */
+.blog-post-content kbr-diagram[type="tabs-flatten"]:not(:defined) > p {
+  margin: 0;
+  padding-bottom: var(--space-xs);
+}
+
+.blog-post-content kbr-diagram[type="tabs-flatten"]:not(:defined) > pre {
+  margin: 0 0 var(--space-lg);
+}
+
+/* chunk-boundary: blocks a paragraph gap apart, and the authored <hr> drawn
+   as the boundary line in the middle of a 4rem cut (the paragraph's bottom
+   margin collapses into the rule's top margin). */
+.blog-post-content kbr-diagram[type="chunk-boundary"]:not(:defined) > :not(hr) {
+  margin-top: 0;
+  margin-bottom: 1.2777778rem;
+}
+
+.blog-post-content kbr-diagram[type="chunk-boundary"]:not(:defined) > hr {
+  height: 0;
+  margin: calc(2rem - 1px) 0;
+  border: 0;
+  border-top: 2px solid var(--chart-accent);
 }
