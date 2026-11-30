@@ -39,6 +39,19 @@
 <title>Communicability Under Transduction</title>
 <meta name="description" content="I tested whether documentation formatting, like numbered steps and tabs, helps meaning survive the pipelines that feed AI tools. The answer was mostly no in my flawed experiment.">
 <meta name="keywords" content="experiment, pre-registration, technical writing, documentation, semiotics, AI">
+<!-- Link previews (LinkedIn, Slack, Bluesky, etc.). Values come from
+     socialMetadata() in source/builder/site-renderer.ts. The image source
+     is scripts/og-image/og-default.html. -->
+<meta property="og:site_name" content="Kyle Blank Rollins">
+<meta property="og:title" content="Communicability Under Transduction">
+<meta property="og:description" content="I tested whether documentation formatting, like numbered steps and tabs, helps meaning survive the pipelines that feed AI tools. The answer was mostly no in my flawed experiment.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://www.kyleblankrollins.com/communicability-under-transduction.html">
+<meta property="og:image" content="https://www.kyleblankrollins.com/images/og-default.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Kyle Blank Rollins: technical manager, technical writer, and developer.">
+<meta name="twitter:card" content="summary_large_image">
 
 
     <link rel="stylesheet" crossorigin="" href="/assets/main-HASH.css"><link rel="modulepreload" crossorigin="" href="/assets/lit-HASH.js">
