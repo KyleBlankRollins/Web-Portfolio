@@ -12,6 +12,7 @@
     "build": "tsc && vite build && tsx scripts/build-site.ts",
     "build:analyze": "tsc && ANALYZE=true vite build && tsx scripts/build-site.ts",
     "preview": "vite preview",
+    "preview:draft": "tsx scripts/preview-draft.ts",
     "admin": "npm run admin:server & npm run admin:ui",
     "admin:server": "tsx source/admin/server/index.ts",
     "admin:ui": "vite --config source/admin/vite.config.ts",

@@ -16,6 +16,10 @@ import {
 
 // Import our modular components
 import { setupDevServer } from "./dev-server-middleware.js";
+import {
+  discoverDraftPreviewDocuments,
+  isDraftPreviewEnabled,
+} from "./draft-preview.js";
 
 /**
  * Configuration options for the KBR Builder
@@ -39,12 +43,17 @@ export async function processMarkdownFiles(
 async function rebuildAllMarkdownDocuments(
   markdownProcessor: MarkdownProcessor
 ): Promise<void> {
-  await processDiscoveredMarkdownDocuments(markdownProcessor, false);
+  await processDiscoveredMarkdownDocuments(
+    markdownProcessor,
+    false,
+    isDraftPreviewEnabled()
+  );
 }
 
 async function processDiscoveredMarkdownDocuments(
   markdownProcessor: MarkdownProcessor,
-  logDiscovery: boolean
+  logDiscovery: boolean,
+  includeDrafts = false
 ): Promise<void> {
   const discoveryResult = new ContentDiscovery().discover();
   const contentGraph = buildContentGraph(discoveryResult);
@@ -75,6 +84,23 @@ async function processDiscoveredMarkdownDocuments(
 
   for (const document of graphDocuments) {
     markdownProcessor.processContentDocument(document);
+  }
+
+  // Dev-only draft preview (npm run preview:draft). Drafts render as posts
+  // under /drafts/; the manifest rebuild below leaves them out of the blog
+  // index, tags and feeds. A draft that fails to render is logged, not
+  // thrown, so one broken draft doesn't take down the dev server.
+  if (includeDrafts) {
+    for (const document of discoverDraftPreviewDocuments()) {
+      try {
+        markdownProcessor.processContentDocument(document);
+        BuildLogger.info(`👀 Draft preview: ${document.publicUrl}`);
+      } catch (error) {
+        BuildLogger.error(
+          `Draft preview failed for ${document.sourcePath}: ${error}`
+        );
+      }
+    }
   }
 
   markdownProcessor.rebuildManifestFromDocuments(graphDocuments);
